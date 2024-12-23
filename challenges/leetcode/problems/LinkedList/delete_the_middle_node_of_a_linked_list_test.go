@@ -6,19 +6,6 @@ import (
 )
 
 // problem 2095
-// buildLinkedList_del_mid builds a singly-linked list from a slice of ints.
-func buildLinkedList_del_mid(nums []int) *ListNode {
-	if len(nums) == 0 {
-		return nil
-	}
-	head := &ListNode{Val: nums[0]}
-	curr := head
-	for _, v := range nums[1:] {
-		curr.Next = &ListNode{Val: v}
-		curr = curr.Next
-	}
-	return head
-}
 
 func Test_deleteMiddle(t *testing.T) {
 	type args struct {
@@ -63,7 +50,7 @@ func Test_deleteMiddle(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			head := buildLinkedList_del_mid(tt.args.head)
+			head := buildLinkedList(tt.args.head)
 			gotHead := deleteMiddle(head)
 			gotSlice := linkedListToSlice(gotHead)
 			if !reflect.DeepEqual(gotSlice, tt.want) {

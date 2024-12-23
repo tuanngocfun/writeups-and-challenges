@@ -8,6 +8,7 @@ func buildLinkedList(nums []int) *ListNode {
     head := &ListNode{Val: nums[0]}
     curr := head
     for _, v := range nums[1:] {
+        curr.Next = &ListNode{Val: v}
         curr = curr.Next
     }
     return head
