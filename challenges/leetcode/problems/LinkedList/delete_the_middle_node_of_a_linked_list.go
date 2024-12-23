@@ -1,9 +1,5 @@
 package linkedlist
 
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
 /**
  * 1. count number node n in linked list
  * 2. middleIndex = floor(n/2)
