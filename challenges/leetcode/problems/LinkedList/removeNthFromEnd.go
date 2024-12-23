@@ -1,11 +1,5 @@
 package linkedlist
 
-// ListNode definition for singly-linked list.
-type ListNode struct {
-    Val  int
-    Next *ListNode
-}
-
 /**
  * 1. Create a dummy node pointing to the head of the list.
  * 2. Initialize two pointers, fast and slow, both starting at the dummy node.
