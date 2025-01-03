@@ -19,7 +19,7 @@ jobs:
       after_success:
         - bash <(curl -s https://codecov.io/bash)
 
-    # --- C++ job for GTest ---
+    # --- C++ job using GTest on Ubuntu Bionic ---
     - language: cpp
       compiler: gcc
       dist: bionic
@@ -27,15 +27,20 @@ jobs:
         apt:
           packages:
             - cmake
-            - libgtest-dev
+            - libgtest-dev    # Installs the GTest *source* in /usr/src/googletest
       before_install:
-        - sudo apt-get update
-        - cd /usr/src/gtest
-        - sudo cmake CMakeLists.txt
+        # 1) Move to the googletest directory (contains CMakeLists.txt)
+        - pushd /usr/src/googletest/googletest
+
+        # 2) Configure + compile the GTest library
+        - sudo cmake . 
         - sudo make
-        - sudo cp lib/libgtest* /usr/local/lib/
-        - sudo ldconfig
-        - cd ${TRAVIS_BUILD_DIR}
+
+        # 3) Install it system-wide so that find_package(GTest REQUIRED) works
+        #    If "make install" doesn't exist or fails, manually copy the .a files.
+        - sudo make install || sudo cp *.a /usr/lib/
+
+        - popd
       script:
         - mkdir build && cd build
         - cmake ..
