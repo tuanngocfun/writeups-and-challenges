@@ -1,6 +1,7 @@
-language: cpp
-matrix:
+# Example Travis configuration with both Go and C++
+jobs:
   include:
+    # --- Go job for reference ---
     - language: go
       go: 1.19.x
       cache:
@@ -18,6 +19,7 @@ matrix:
       after_success:
         - bash <(curl -s https://codecov.io/bash)
 
+    # --- C++ job for GTest ---
     - language: cpp
       compiler: gcc
       dist: bionic
@@ -26,19 +28,13 @@ matrix:
           packages:
             - cmake
             - libgtest-dev
+      # No manual copying of libgtest needed
       before_install:
-        - cd /usr/src/googletest
-        - sudo cmake .
-        - sudo make
-        - for file in lib/libgtest*.a; do sudo cp $file /usr/lib/; done
-        - cd "${TRAVIS_BUILD_DIR}"
+        - echo "No manual copying, rely on system GTest"
       script:
-        - find . -type f -name "*.cpp" -exec dirname {} \; | sort -u | while read dir; do
-          cd "$dir" &&
-          mkdir -p build &&
-          cd build &&
-          cmake .. &&
-          make &&
-          ./tests &&
-          cd "${TRAVIS_BUILD_DIR}";
-          done
+        # Standard approach: build in a separate folder, run
+        - mkdir build && cd build
+        - cmake ..
+        - make
+        - ./tests
+
