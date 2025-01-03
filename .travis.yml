@@ -27,11 +27,11 @@ matrix:
             - cmake
             - libgtest-dev
       before_install:
-        - pushd /usr/src/googletest/googletest
-        - sudo cmake CMakeLists.txt
+        - cd /usr/src/googletest
+        - sudo cmake .
         - sudo make
-        - sudo cp lib/libgtest*.a /usr/lib/
-        - popd
+        - for file in lib/libgtest*.a; do sudo cp $file /usr/lib/; done
+        - cd "${TRAVIS_BUILD_DIR}"
       script:
         - find . -type f -name "*.cpp" -exec dirname {} \; | sort -u | while read dir; do
           cd "$dir" &&
