@@ -43,12 +43,18 @@ jobs:
         - popd
       script:
         - find . -type f -name "*.cpp" -exec dirname {} \; | sort -u | while read dir; do
-          echo "Building tests for $dir";
-          cd "$dir" &&
-          mkdir -p build &&
-          cd build &&
-          cmake .. &&
-          make &&
-          ./tests &&
-          cd "${TRAVIS_BUILD_DIR}";
+            # 1) Skip if there's no CMakeLists.txt in that directory
+            if [ ! -f "$dir/CMakeLists.txt" ]; then
+              echo "Skipping $dir (no CMakeLists.txt)"
+              continue
+            fi
+            # 2) Otherwise, build
+            echo "Building tests for $dir"
+            cd "$dir"
+            mkdir -p build
+            cd build
+            cmake ..
+            make
+            ./tests
+            cd "${TRAVIS_BUILD_DIR}"
           done
