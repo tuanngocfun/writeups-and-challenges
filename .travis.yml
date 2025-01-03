@@ -28,11 +28,15 @@ jobs:
           packages:
             - cmake
             - libgtest-dev
-      # No manual copying of libgtest needed
       before_install:
-        - echo "No manual copying, rely on system GTest"
+        - sudo apt-get update
+        - cd /usr/src/gtest
+        - sudo cmake CMakeLists.txt
+        - sudo make
+        - sudo cp lib/libgtest* /usr/local/lib/
+        - sudo ldconfig
+        - cd ${TRAVIS_BUILD_DIR}
       script:
-        # Standard approach: build in a separate folder, run
         - mkdir build && cd build
         - cmake ..
         - make
