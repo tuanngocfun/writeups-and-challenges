@@ -38,7 +38,7 @@ pyserial==3.5
 PySocks==1.7.1
 pytesseract==0.3.13
 python-dateutil==2.9.0.post0
-python-lzo==1.0
+python-lzo==1.10
 requests==2.25.1
 ROPGadget==7.5
 rpyc==6.0.1

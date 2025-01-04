@@ -24,6 +24,10 @@ jobs:
       python:
         - "3.9"
       install:
-        - pip install -r requirements.txt # Install dependencies if you have a requirements.txt file
+        # Install dependencies if requirements.txt exists
+        - if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        # Install pytest if not already installed
+        - pip install pytest
       script:
-        - python -m unittest discover -s . -p "*.py" # Discover and run all Python tests
+        # Run tests using pytest
+        - pytest
