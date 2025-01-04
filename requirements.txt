@@ -52,7 +52,6 @@ uncompyle6==3.9.2
 unicorn==2.1.1
 unix-ar==0.2.1
 urllib3==1.26.5
-vmlinux-to-elf==1.0
 xdis==6.1.1
 you-get==0.4.1730
 z3-solver==4.13.3.0
