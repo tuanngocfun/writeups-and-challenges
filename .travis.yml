@@ -20,10 +20,13 @@ jobs:
         - bash <(curl -s https://codecov.io/bash)
 
     # --- Python job ---
-    - language: python
+    -language: python
       python:
+        - "3.8"
+        - "3.9"
         - "3.10"
       install:
-        - pip install -r requirements.txt # Install dependencies if you have a requirements.txt file
+        - pip install -r requirements.txt
       script:
-        - python -m unittest discover -s . -p "*.py" # Discover and run all Python tests
+        - pytest
+
