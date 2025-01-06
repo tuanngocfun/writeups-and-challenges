@@ -58,6 +58,44 @@ Example updated test script: `testing-single-pass-coloring_border.py`.
 
 ---
 
+## Idea Behind the Single-Pass Approach
+
+The single-pass approach is designed to efficiently color the border of a connected component in a grid using the following ideas:
+
+1. **Iterative DFS**:
+   - Instead of using recursion, an explicit stack is used to traverse the grid. This avoids the risk of stack overflow and improves performance for large grids.
+
+2. **Boundary Identification**:
+   - Each cell is checked to see if it lies on the boundary of the connected component. A cell is considered a boundary if:
+     - It is on the edge of the grid.
+     - It is adjacent to a cell of a different color.
+
+3. **Single Traversal**:
+   - The algorithm ensures that each cell is visited only once. Border cells are recorded during traversal, and the grid is updated in a separate step to minimize redundant computations.
+
+4. **Efficiency**:
+   - By marking visited cells and skipping unnecessary checks, the algorithm achieves significant speed improvements compared to the naive recursive approach.
+
+### Steps in the Algorithm
+
+1. **Initialization**:
+   - Start from the given cell and initialize a stack for DFS.
+   - Track visited cells and border cells using separate data structures.
+
+2. **DFS Traversal**:
+   - For each cell popped from the stack, check its neighbors to determine if it is a border cell.
+   - Add unvisited neighbors of the same color to the stack for further exploration.
+
+3. **Border Marking**:
+   - If a cell meets the criteria for a border, add it to the list of border cells.
+
+4. **Update Grid**:
+   - Once traversal is complete, iterate through the recorded border cells and update their color.
+
+This approach ensures that the grid is processed in linear time relative to the number of cells in the connected component.
+
+---
+
 ## Testing
 
 Run the following commands to execute tests:
