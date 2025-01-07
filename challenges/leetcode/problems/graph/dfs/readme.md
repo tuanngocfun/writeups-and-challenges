@@ -168,8 +168,30 @@ The single-pass approach is designed to efficiently color the border of a connec
 3. **Single Traversal**:
    - The algorithm ensures that each cell is visited only once. Border cells are recorded during traversal, and the grid is updated in a separate step to minimize redundant computations.
 
+   ```python
+   stack = [(r0, c0)]
+   borders = []
+   while stack:
+       i, j = stack.pop()
+       if (i, j) in visited:
+           continue
+       visited.add((i, j))
+       if isBorder(i, j):
+           borders.append((i, j))
+       for di, dj in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+           ni, nj = i + di, j + dj
+           if 0 <= ni < rows and 0 <= nj < cols and grid[ni][nj] == startColor and (ni, nj) not in visited:
+               stack.append((ni, nj))
+   ```
+
 4. **Efficiency**:
    - By marking visited cells and skipping unnecessary checks, the algorithm achieves significant speed improvements compared to the naive recursive approach.
+
+   ```python
+   for i, j in borders:
+       grid[i][j] = color
+   return grid
+   ```
 
 ---
 
