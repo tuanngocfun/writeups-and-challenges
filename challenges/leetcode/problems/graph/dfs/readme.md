@@ -34,17 +34,91 @@ To move from the naive approach to the single-pass approach, follow these steps:
 
 Check the naive approach implementation in `naive_approach_coloring_border.py`. Key characteristics:
 
-- Uses recursive DFS.
-- Handles each cell individually without optimization.
-- May result in stack overflow for large grids due to recursion depth.
+```python
+class Solution:
+    def colorBorder(self, grid: list[list[int]], r0: int, c0: int, color: int) -> list[list[int]]:
+        def dfs(i: int, j: int, startColor: int) -> None:
+            if i < 0 or i >= len(grid) or j < 0 or j >= len(grid[0]):
+                return
+            if grid[i][j] != startColor:
+                return
+
+            grid[i][j] = -startColor  # Mark visited
+
+            dfs(i + 1, j, startColor)
+            dfs(i - 1, j, startColor)
+            dfs(i, j + 1, startColor)
+            dfs(i, j - 1, startColor)
+
+            if i == 0 or i == len(grid) - 1 or j == 0 or j == len(grid[0]) - 1:
+                return
+
+            if (abs(grid[i + 1][j]) == startColor and
+                abs(grid[i - 1][j]) == startColor and
+                abs(grid[i][j + 1]) == startColor and
+                abs(grid[i][j - 1]) == startColor):
+                grid[i][j] = startColor
+
+        dfs(r0, c0, grid[r0][c0])
+        for i, row in enumerate(grid):
+            for j, num in enumerate(row):
+                if num < 0:
+                    grid[i][j] = color
+
+        return grid
+```
+
+Key issues:
+- Uses recursion, leading to stack overflow for large grids.
+- Inefficient due to redundant operations.
 
 ### 3. **Optimize with the Single-Pass Approach**
 
 Refer to `single_pass_approach_coloring_border.py` for the optimized version. Key improvements:
 
-- Uses iterative DFS with a stack to avoid recursion.
-- Processes cells in a single pass, reducing redundant operations.
-- Efficiently identifies and colors border cells.
+```python
+class Solution:
+    def colorBorder(self, grid: list[list[int]], r0: int, c0: int, color: int) -> list[list[int]]:
+        rows, cols = len(grid), len(grid[0])
+        startColor = grid[r0][c0]
+        visited = set()
+        borders = []
+
+        def isBorder(i, j):
+            if i == 0 or i == rows - 1 or j == 0 or j == cols - 1:
+                return True
+            if (grid[i + 1][j] != startColor or
+                grid[i - 1][j] != startColor or
+                grid[i][j + 1] != startColor or
+                grid[i][j - 1] != startColor):
+                return True
+            return False
+
+        stack = [(r0, c0)]
+        while stack:
+            i, j = stack.pop()
+            if (i, j) in visited:
+                continue
+            visited.add((i, j))
+
+            if isBorder(i, j):
+                borders.append((i, j))
+
+            for di, dj in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                ni, nj = i + di, j + dj
+                if 0 <= ni < rows and 0 <= nj < cols and (ni, nj) not in visited and grid[ni][nj] == startColor:
+                    stack.append((ni, nj))
+
+        for i, j in borders:
+            grid[i][j] = color
+
+        return grid
+```
+
+Key improvements:
+- Uses iterative DFS (stack-based) to avoid recursion limits.
+- Processes each cell in a single pass.
+- Efficiently identifies and colors borders.
 
 ### 4. **Remove Naive Approach Tests**
 
@@ -65,34 +139,37 @@ The single-pass approach is designed to efficiently color the border of a connec
 1. **Iterative DFS**:
    - Instead of using recursion, an explicit stack is used to traverse the grid. This avoids the risk of stack overflow and improves performance for large grids.
 
+   ```python
+   stack = [(r0, c0)]
+   while stack:
+       i, j = stack.pop()
+       if (i, j) in visited:
+           continue
+       visited.add((i, j))
+   ```
+
 2. **Boundary Identification**:
    - Each cell is checked to see if it lies on the boundary of the connected component. A cell is considered a boundary if:
      - It is on the edge of the grid.
      - It is adjacent to a cell of a different color.
+
+   ```python
+   def isBorder(i, j):
+       if i == 0 or i == rows - 1 or j == 0 or j == cols - 1:
+           return True
+       if (grid[i + 1][j] != startColor or
+           grid[i - 1][j] != startColor or
+           grid[i][j + 1] != startColor or
+           grid[i][j - 1] != startColor):
+           return True
+       return False
+   ```
 
 3. **Single Traversal**:
    - The algorithm ensures that each cell is visited only once. Border cells are recorded during traversal, and the grid is updated in a separate step to minimize redundant computations.
 
 4. **Efficiency**:
    - By marking visited cells and skipping unnecessary checks, the algorithm achieves significant speed improvements compared to the naive recursive approach.
-
-### Steps in the Algorithm
-
-1. **Initialization**:
-   - Start from the given cell and initialize a stack for DFS.
-   - Track visited cells and border cells using separate data structures.
-
-2. **DFS Traversal**:
-   - For each cell popped from the stack, check its neighbors to determine if it is a border cell.
-   - Add unvisited neighbors of the same color to the stack for further exploration.
-
-3. **Border Marking**:
-   - If a cell meets the criteria for a border, add it to the list of border cells.
-
-4. **Update Grid**:
-   - Once traversal is complete, iterate through the recorded border cells and update their color.
-
-This approach ensures that the grid is processed in linear time relative to the number of cells in the connected component.
 
 ---
 
