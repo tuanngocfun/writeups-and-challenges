@@ -1,26 +1,26 @@
 ### Problem Statement
 
-The `Wildcards` function reads a string `str` containing two parts separated by a space:
-1. **Pattern string**: Consists of the following wildcards:
+The `Wildcards` function reads a string `str` that contains two parts separated by a space:
+1. **Pattern string**: Contains a series of characters and special wildcards:
    - **`+`**: Matches a single lowercase alphabetic character (`[a-z]`).
-   - **`$`**: Matches a single numeric digit (`[0-9]`).
-   - **`*`**: Matches a sequence of identical characters:
-     - Defaults to a length of 3.
-     - If followed by `{N}`, matches a sequence of exactly `N` identical characters, where `N` is a number greater than or equal to 1.
+   - **`$`**: Matches a single numeric digit (`[1-9]`).
+   - **`*`**: Matches a sequence of identical characters.
+     - Defaults to a sequence length of 3 if not followed by `{N}`.
+     - If followed by `{N}`, matches a sequence of exactly `N` characters where `N` is at least 1.
 
-2. **Word string**: This is the string to be tested against the pattern.
+2. **Word string**: The second part of `str` is the word that needs to be validated against the pattern.
 
-The goal is to determine if the word string matches the given pattern string. The function should return:
-- **`true`** if the word matches the pattern.
-- **`false`** otherwise.
+The function evaluates whether the word string matches the pattern string and returns:
+- The string `"true"` if the word matches the pattern.
+- The string `"false"` otherwise.
 
-#### Examples
-1. Input: `"++*+++*{5} jtggggg"`
-   - Output: `true` (The word matches the pattern)
-2. Input: `"++*+++ abcdhhhhhh"`
-   - Output: `false` (The word does not match the pattern)
-3. Input: `"+++*+++ abcaaaabc"`
-   - Output: `true` (The word matches the pattern)
+#### Example
+- If `str` is `"++*{5} jtggggg"`, then the second string matches the pattern, so the program should return `"true"`.
+- If `str` is `"+++++* abcdehhhhhh"`, then the second string does not match the pattern, so the program should return `"false"`.
+
+#### Additional Examples
+- Input: `"$**+*{2} 9mmmrrrkbb"`
+  - Output: `true`
 
 ---
 
@@ -28,48 +28,43 @@ The goal is to determine if the word string matches the given pattern string. Th
 
 ```javascript
 function Wildcards(str) {
-    // Split the input string into the pattern and word
-    var arr = str.split(" ");
-    var pattern = arr[0];
-    var word = arr[1];
+  // Split the input string 'str' into an array 'arr' containing the pattern and the word
+  var arr = str.split(" ");
+  var pattern = arr[0];
+  var word = arr[1];
 
-    // Initialize an empty string to build the regex pattern
-    var regexPtn = "";
+  // Initialize an empty string 'regexPtn' to store the generated regular expression pattern
+  var regexPtn = "";
 
-    // Iterate through the characters in the pattern string
-    for (let i = 0; i < pattern.length; i++) {
-        // Handle the '+' wildcard
-        if (pattern[i] === '+') {
-            regexPtn += '[a-z]'; // Matches a single lowercase alphabetic character
-        }
-        // Handle the '$' wildcard
-        else if (pattern[i] === '$') {
-            regexPtn += '[0-9]'; // Matches a single numeric digit
-        }
-        // Handle the '*' wildcard
-        else if (pattern[i] === '*') {
-            // Check if '*' is followed by '{N}' to specify the sequence length
-            if (pattern[i + 1] === '{') {
-                // Extract the number N from the braces
-                let endIndex = pattern.indexOf('}', i + 2);
-                let length = pattern.substring(i + 2, endIndex);
-                regexPtn += `.{${length}}`; // Matches exactly N characters
-                i = endIndex; // Skip over the '{N}' part
-            } else {
-                // Default to a sequence of length 3
-                regexPtn += '.{3}'; // Matches exactly 3 characters
-            }
-        }
+  // Iterate through the characters in the pattern string
+  for (let i = 0; i < pattern.length; ++i) {
+    // If the current character is '+', add '[a-z]' to 'regexPtn' to match any lowercase alphabet
+    if (pattern[i] === '+') regexPtn += '[a-z]';
+
+    // If the current character is '$', add '[1-9]' to 'regexPtn' to match any digit between 1 and 9
+    if (pattern[i] === '$') regexPtn += '[1-9]';
+
+    // If the current character is '*', generate a pattern to match a sequence of the same character
+    if (pattern[i] === '*') {
+      // If the next character is '{', use the following number to set the sequence length
+      if (pattern[i + 1] === "{") {
+        regexPtn += '(.)\\{' + pattern[i + 2] + '}';
+        i += 3; // Skip over the '{N}' part
+      } else {
+        // Otherwise, set the sequence length to 3
+        regexPtn += '(.)\\{3\\}';
+      }
     }
+  }
 
-    // Test if the word matches the generated regex pattern
-    return new RegExp("^" + regexPtn + "$").test(word);
+  // Test if the word matches the generated regular expression pattern
+  return new RegExp("^" + regexPtn + "$").test(word) ? "true" : "false";
 }
 
 // Example usage
-console.log(Wildcards("++*+++*{5} jtggggg")); // true
-console.log(Wildcards("++*+++ abcdhhhhhh")); // false
-console.log(Wildcards("+++*+++ abcaaaabc")); // true
+console.log(Wildcards("++*{5} jtggggg")); // "true"
+console.log(Wildcards("+++++* abcdehhhhhh")); // "false"
+console.log(Wildcards("$**+*{2} 9mmmrrrkbb")); // "true"
 ```
 
 ---
@@ -83,17 +78,17 @@ var pattern = arr[0];
 var word = arr[1];
 ```
 - Splits the input `str` into two parts:
-  - `pattern`: The string containing the wildcard pattern.
-  - `word`: The string to be matched against the pattern.
+  - `pattern`: Contains the wildcard pattern.
+  - `word`: Contains the string to be validated against the pattern.
 
-#### Initializing the Regex Pattern
+#### Regex Pattern Initialization
 ```javascript
 var regexPtn = "";
 ```
-- Initializes an empty string `regexPtn` to construct the regular expression dynamically based on the `pattern` string.
+- Initializes an empty string to dynamically construct the regular expression based on the pattern.
 
 #### Iterating Through the Pattern
-- Loops through each character in the `pattern` string to convert wildcards into equivalent regex expressions.
+- Loops through each character in the `pattern` to translate wildcards into equivalent regex expressions.
 
 ##### Handling the `+` Wildcard
 ```javascript
@@ -101,49 +96,59 @@ if (pattern[i] === '+') {
     regexPtn += '[a-z]';
 }
 ```
-- Translates `+` into `[a-z]`, which matches any single lowercase alphabetic character.
+- Converts `+` into `[a-z]` to match a single lowercase alphabetic character.
 
 ##### Handling the `$` Wildcard
 ```javascript
-else if (pattern[i] === '$') {
-    regexPtn += '[0-9]';
+if (pattern[i] === '$') {
+    regexPtn += '[1-9]';
 }
 ```
-- Translates `$` into `[0-9]`, which matches any single numeric digit.
+- Converts `$` into `[1-9]` to match a single numeric digit between 1 and 9.
 
 ##### Handling the `*` Wildcard
 ```javascript
-else if (pattern[i] === '*') {
-    if (pattern[i + 1] === '{') {
-        let endIndex = pattern.indexOf('}', i + 2);
-        let length = pattern.substring(i + 2, endIndex);
-        regexPtn += `.{${length}}`;
-        i = endIndex;
+if (pattern[i] === '*') {
+    if (pattern[i + 1] === "{") {
+        regexPtn += '(.)\\{' + pattern[i + 2] + '}';
+        i += 3;
     } else {
-        regexPtn += '.{3}';
+        regexPtn += '(.)\\{3\\}';
     }
 }
 ```
-- Checks if `*` is followed by `{N}`:
-  - Extracts `N` and adds `.\{N}` to the regex pattern.
-  - If not followed by `{N}`, defaults to `.\{3}` (matches exactly 3 characters).
+- If `*` is followed by `{N}`, it extracts `N` and adds `(.)\\{N}` to the regex to match exactly `N` identical characters.
+- If not followed by `{N}`, it defaults to `(.)\\{3}` to match exactly 3 identical characters.
 
 #### Matching the Word
 ```javascript
-return new RegExp("^" + regexPtn + "$").test(word);
+return new RegExp("^" + regexPtn + "$").test(word) ? "true" : "false";
 ```
 - Constructs a complete regex pattern by anchoring it with `^` (start) and `$` (end) to ensure the word matches the entire pattern.
-- Uses `.test()` to check if the `word` matches the generated regex.
+- Uses `.test()` to check if the `word` matches the generated regex pattern.
+- Returns `"true"` or `"false"` as required.
 
-#### Example Usage
-- Example 1: 
-  - Input: `"++*+++*{5} jtggggg"`
-  - Pattern: `"++*+++*{5}"`
-  - Word: `"jtggggg"`
-  - Output: `true`
-- Example 2:
-  - Input: `"++*+++ abcdhhhhhh"`
-  - Pattern: `"++*+++"`
-  - Word: `"abcdhhhhhh"`
-  - Output: `false`
+#### Example Scenarios
+1. **Input**: `"++*{5} jtggggg"`
+   - Pattern: `++*{5}`
+     - `++` -> Matches two alphabetic characters.
+     - `*{5}` -> Matches five identical characters.
+   - Word: `jtggggg`
+   - **Output**: `true`
+
+2. **Input**: `"+++++* abcdehhhhhh"`
+   - Pattern: `+++++*`
+     - `+++++` -> Matches five alphabetic characters.
+     - `*` -> Matches three identical characters (default length).
+   - Word: `abcdehhhhhh`
+   - **Output**: `false`
+
+3. **Input**: `"$**+*{2} 9mmmrrrkbb"`
+   - Pattern: `$**+*{2}`
+     - `$` -> Matches one numeric digit.
+     - `**` -> Matches six identical characters (3 for each `*`).
+     - `+` -> Matches one alphabetic character.
+     - `*{2}` -> Matches two identical characters.
+   - Word: `9mmmrrrkbb`
+   - **Output**: `true"
 
