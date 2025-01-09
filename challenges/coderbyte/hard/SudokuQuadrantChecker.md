@@ -86,7 +86,7 @@ function SudokuQuadrantChecker(strArr) {
             }
 
             // Check for errors in the current column
-            for (let i = 0; i < board.length; i++) {
+            for (let i = 0; i < board[0].length; i++) {
                 if (i !== row) { // Not testing itself
                     if (board[i][col] === board[row][col]) {
                         errors[quadrant] = 1;
@@ -166,17 +166,25 @@ console.log(SudokuQuadrantChecker(readline()));
    This formula maps a cell to its corresponding 3x3 quadrant. Quadrants are numbered 1–9.
 
 5. **Row and Column Error Checks**:
-   ```javascript
-   for (let i = 0; i < board.length; i++) {
-       if (i !== col && board[row][i] === board[row][col]) {
-           errors[quadrant] = 1;
-       }
-       if (i !== row && board[i][col] === board[row][col]) {
-           errors[quadrant] = 1;
-       }
-   }
-   ```
-   Rows and columns are checked for duplicate numbers. If a duplicate is found, the corresponding quadrant is added to the `errors` object.
+   - **Row Check**:
+     ```javascript
+     for (let i = 0; i < board.length; i++) {
+         if (i !== col && board[row][i] === board[row][col]) {
+             errors[quadrant] = 1;
+         }
+     }
+     ```
+     Rows are checked for duplicate numbers. If a duplicate is found, the corresponding quadrant is added to the `errors` object.
+
+   - **Column Check**:
+     ```javascript
+     for (let i = 0; i < board[0].length; i++) {
+         if (i !== row && board[i][col] === board[row][col]) {
+             errors[quadrant] = 1;
+         }
+     }
+     ```
+     Columns are checked similarly for duplicate numbers, and errors are recorded in the `errors` object.
 
 6. **3x3 Sub-grid Error Check**:
    ```javascript
@@ -210,3 +218,4 @@ console.log(SudokuQuadrantChecker(readline()));
 
 8. **Efficiency**:
    The code efficiently checks each rule of Sudoku by leveraging loops and indexing, minimizing redundant checks.
+
