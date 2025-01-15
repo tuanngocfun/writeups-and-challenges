@@ -61,6 +61,52 @@ print(serialized)
 deserialized = codec.deserialize(serialized)
 ```
 
+
+- `helper(node)` is recursively called on the nodes in preorder:
+  - Root (1): Add `"1,"`, then traverse left and right.
+  - Left child (2): Add `"2,"`, then traverse left and right.
+    - Both children are `None`: Add `"#,#"`.
+  - Right child (3): Add `"3,"`, then traverse left and right.
+    - Left child (4): Add `"4,"`, then traverse left and right.
+      - Both children are `None`: Add `"#,#"`.
+    - Right child (5): Add `"5,"`, then traverse left and right.
+      - Both children are `None`: Add `"#,#"`.
+
+#### **Deserialization**
+
+Here’s how the deserialization works:
+
+```python
+# Test deserialization
+deserialized_tree = codec.deserialize(serialized)
+```
+
+- The serialized string is split into an iterator of values: `['1', '2', '#', '#', '3', '4', '#', '#', '5', '#', '#']`.
+- `helper(nodes)` processes the iterator in preorder:
+  - Root (1): Create `TreeNode(1)` and recurse for left and right.
+  - Left child (2): Create `TreeNode(2)` and recurse for left and right.
+    - Both are `"#"`, so return `None` for both.
+  - Right child (3): Create `TreeNode(3)` and recurse for left and right.
+    - Left child (4): Create `TreeNode(4)` and recurse for left and right.
+      - Both are `"#"`, so return `None` for both.
+    - Right child (5): Create `TreeNode(5)` and recurse for left and right.
+      - Both are `"#"`, so return `None` for both.
+
+#### Final Output:
+The reconstructed tree matches the original input tree.
+
+### Detailed Breakdown of First Calls
+
+1. **First Function Called:**
+   - In `serialize`: The root node (`TreeNode(1)`) is the first to be processed.
+   - In `deserialize`: The first value in the serialized string (`"1"`) is processed to create the root node.
+
+2. **Order of Calls in Serialization (Preorder Traversal):**
+   - Root → Left Subtree → Right Subtree.
+
+3. **Order of Calls in Deserialization (Preorder Reconstruction):**
+   - Root → Left Subtree → Right Subtree (matches preorder).
+
 ## Walkthrough
 
 ### `serialize` Function
