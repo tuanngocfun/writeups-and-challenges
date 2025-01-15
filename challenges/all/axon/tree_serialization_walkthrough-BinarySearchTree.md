@@ -85,6 +85,48 @@ print(serialized)
 deserialized = codec.deserialize(serialized)
 ```
 
+
+- The tree is traversed level by level:
+  - Root (1): Add `"1"` to the result, enqueue left (2) and right (3).
+  - Node (2): Add `"2"` to the result, enqueue left (`None`) and right (`None`).
+  - Node (3): Add `"3"` to the result, enqueue left (4) and right (5).
+  - Node (4): Add `"4"` to the result, enqueue left (`None`) and right (`None`).
+  - Node (5): Add `"5"` to the result, enqueue left (`None`) and right (`None`).
+
+Trailing `"#"` values are removed from the result.
+
+#### **Deserialization**
+
+Here’s how the deserialization works:
+
+```python
+# Test deserialization
+deserialized_tree = codec.deserialize(serialized)
+```
+
+- The serialized string is split into values: `['1', '2', '3', '#', '#', '4', '5']`.
+- `queue` is used to construct the tree level by level:
+  - Root (1): Create `TreeNode(1)` and enqueue it.
+  - Process (1): Assign left child (2) and right child (3), enqueue both.
+  - Process (2): Assign `None` to left and right (from `"#"`).
+  - Process (3): Assign left child (4) and right child (5), enqueue both.
+  - Process (4) and (5): Assign `None` to left and right (from `"#"`).
+
+#### Final Output:
+The reconstructed tree matches the original input tree.
+
+### Detailed Breakdown of First Calls
+
+1. **First Function Called:**
+   - In `serialize`: The root node (`TreeNode(1)`) is the first to be processed.
+   - In `deserialize`: The first value in the serialized string (`"1"`) is processed to create the root node.
+
+2. **Order of Calls in Serialization (Level-Order Traversal):**
+   - Level 1 → Level 2 → Level 3.
+
+3. **Order of Calls in Deserialization (Level-Order Reconstruction):**
+   - Level 1 → Level 2 → Level 3 (matches level-order).
+   
 ## Walkthrough
 
 ### `serialize` Function
