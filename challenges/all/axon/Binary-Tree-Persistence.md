@@ -221,5 +221,6 @@ def test_codec(codec, test_cases):
         assert reserialized == serialized, f"Deserialization failed for test case {i + 1}"
 ```
 
-This script ensures the serialization and deserialization algorithms are tested and validated for correctness, compactness, and robustness.
+## Clarification
+The input/output format is the same as how LeetCode serializes a binary tree. You do not necessarily need to follow this format, so please be creative and come up with different approaches yourself. For more details, refer to the [official LeetCode guide on creating test cases](https://support.leetcode.com/hc/en-us/articles/32442719377939-How-to-create-test-cases-on-LeetCode#h_01J5EGREAW3NAEJ14XC07GRW1A).
 
