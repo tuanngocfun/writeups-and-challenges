@@ -73,7 +73,46 @@ function isPalindrome(head):
 ## Explanation of Each Part
 
 ### Code Implementation
+- python code
+```python
+class Solution:
+    def isPalindrome(self, head: Optional[ListNode]) -> bool:
+        # Step 1: Find the middle of the linked list
+        # 1, 2, 3, 2, 1
+        slow, fast = head, head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+        
+        # Step 2: Reverse the second half of the linked list
+        # slow = 3
+        prev = None # init prev = None, iter 1: 3 -> None, iter 2: 2 -> 3 -> None
+        while slow: # init slow = 3, iter 1: slow = 2. iter 2: slow = 1, last iter: slow = None
+            temp = slow.next #init temp = 2, iter 1 temp = 1, iter 2 temp = None
+            slow.next = prev
+            prev = slow
+            slow = temp
+        #last iter: prev = 1 -> 2 -> 3 -> None
+        
+        # Step 3: Compare the first and second halves
+        left, right = head, prev
+        while right:  # Only need to check the second half
+            if left.val != right.val:
+                return False
+            left = left.next
+            right = right.next
+        
+        return True
+```
+
+-go code
 ```go
+// Definition for singly-linked list.
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
 func isPalindrome(head *ListNode) bool {
     if head == nil || head.Next == nil {
         return true
@@ -82,27 +121,27 @@ func isPalindrome(head *ListNode) bool {
     // Step 1: Find the middle of the list
     slow, fast := head, head
     for fast != nil && fast.Next != nil {
-        slow = slow.Next
-        fast = fast.Next.Next
+        slow = slow.Next // Slow pointer moves one step
+        fast = fast.Next.Next // Fast pointer moves two steps
     }
 
     // Step 2: Reverse the second half of the list
-    var prev *ListNode
+    var prev *ListNode // Initialize prev to nil
     for slow != nil {
-        temp := slow.Next
-        slow.Next = prev
-        prev = slow
-        slow = temp
+        temp := slow.Next // Store the next node
+        slow.Next = prev  // Reverse the link
+        prev = slow       // Move prev forward
+        slow = temp       // Move slow forward
     }
 
     // Step 3: Compare the first half and the reversed second half
     left, right := head, prev
-    for right != nil {
-        if left.Val != right.Val {
+    for right != nil { // Iterate through the reversed half
+        if left.Val != right.Val { // Compare values
             return false
         }
-        left = left.Next
-        right = right.Next
+        left = left.Next // Move left pointer forward
+        right = right.Next // Move right pointer forward
     }
 
     return true
@@ -200,4 +239,5 @@ func Benchmark_isPalindrome(b *testing.B) {
         _ = isPalindrome(head)
     }
 }
+```
 
