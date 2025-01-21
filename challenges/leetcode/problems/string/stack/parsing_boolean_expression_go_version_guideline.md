@@ -1,15 +1,71 @@
-# Problem Statement
+# Parsing a Boolean Expression (LeetCode 1106)
 
-You are tasked with evaluating a boolean expression represented as a string using specific operators:
-- `!` (NOT): Negates a single boolean value.
-- `&` (AND): Performs logical AND across multiple boolean values.
-- `|` (OR): Performs logical OR across multiple boolean values.
+## **Problem Statement**
+A boolean expression evaluates to either `true` or `false` and can be in one of the following forms:
+1. `'t'`: Evaluates to `true`.
+2. `'f'`: Evaluates to `false`.
+3. `'!(subExpr)'`: Evaluates to the logical NOT of the inner expression `subExpr`.
+4. `'&(subExpr1, subExpr2, ..., subExprn)'`: Evaluates to the logical AND of the inner expressions where `n \u2265 1`.
+5. `'|(subExpr1, subExpr2, ..., subExprn)'`: Evaluates to the logical OR of the inner expressions where `n \u2265 1`.
 
-Parentheses group sub-expressions, and boolean values are represented as:
-- `t`: True
-- `f`: False
+### **Task**
+Given a string `expression` representing a boolean expression, return its evaluation result.
 
-Your function must correctly parse and evaluate the boolean expression, handling nested operators and parentheses.
+### **Constraints**
+- \(1 \leq \text{expression.length} \leq 2 \times 10^4\)
+- The expression contains only the following characters:
+  - `'('`, `')'`, `'&'`, `'|'`, `'!'`, `'t'`, `'f'`, `','`.
+
+### **Examples**
+#### Example 1
+Input:
+```plaintext
+expression = "&(|(f))"
+```
+
+Output:
+```plaintext
+false
+```
+
+**Explanation**:
+1. Evaluate `|(f)` → `f`.
+2. The expression becomes `&(f)` → `f`.
+3. Final result: `false`.
+
+---
+
+#### Example 2
+Input:
+```plaintext
+expression = "|(f,f,f,t)"
+```
+
+Output:
+```plaintext
+true
+```
+
+**Explanation**:
+- The OR of `false, false, false, true` evaluates to `true`.
+
+---
+
+#### Example 3
+Input:
+```plaintext
+expression = "!(&(f,t))"
+```
+
+Output:
+```plaintext
+true
+```
+
+**Explanation**:
+1. Evaluate `&(f, t)` → `false`.
+2. The expression becomes `!(f)` → `true`.
+3. Final result: `true`.
 
 ---
 
@@ -267,6 +323,158 @@ func parseBoolExpr(expression string) bool {
 
 - **Edge Cases:** Handles single-value expressions (`!(t)`) and nested structures (`!(&(f,t))`).
 - **Benchmarks:** Stress-tested with large inputs to ensure efficiency.
+
+---
+
+####  Helper Function `splitSubExpressions`
+This function ensures correct splitting of sub-expressions by:
+- Using a **balance counter** to track parentheses depth.
+- Splitting only at commas when `balance == 0` (not inside nested parentheses).
+
+#### **Detailed Explanation of Variables in `splitSubExpressions`**
+```python
+def splitSubExpressions(expr: str) -> list:
+    parts = []  # List to store each sub-expression after splitting
+    balance = 0  # Tracks parentheses depth to handle nesting correctly
+    current = []  # Temporarily holds characters of the current sub-expression
+
+    for char in expr:
+        if char == ',' and balance == 0:
+            # When not inside parentheses, split at ','
+            parts.append("".join(current))  # Add the current sub-expression to the list
+            current = []  # Reset for the next sub-expression
+        else:
+            # Update balance when encountering '(' or ')'
+            if char == "(":
+                balance += 1
+            elif char == ")":
+                balance -= 1
+            current.append(char)  # Add the character to the current sub-expression
+
+    if current:
+        parts.append("".join(current))  # Add the final sub-expression if it exists
+
+    return parts
+```
+
+### **Roles of Variables**
+- `parts`: Stores all the split sub-expressions as a list.
+- `balance`: Tracks the nesting level of parentheses:
+  - Incremented for `(`.
+  - Decremented for `)`.
+  - Ensures splitting only occurs at the topmost level.
+- `current`: Temporarily collects characters for the current sub-expression.
+  - Reset when a split occurs (i.e., at a comma `,` when `balance == 0`).
+
+### **Test Cases for `splitSubExpressions`**
+#### Test Case 1: `"t,f"`
+Input:
+```plaintext
+"t,f"
+```
+Steps:
+1. Process `'t'`: Append to `current` → `current = ['t']`.
+2. Process `','`: `balance == 0`, so append `"t"` to `parts` → `parts = ['t']`; reset `current`.
+3. Process `'f'`: Append to `current` → `current = ['f']`.
+4. Finalize: Append `"f"` to `parts` → `parts = ['t', 'f']`.
+
+Output:
+```plaintext
+['t', 'f']
+```
+
+#### Test Case 2: `"!(t),f"`
+Input:
+```plaintext
+"!(t),f"
+```
+Steps:
+1. Process `'!'`: Append to `current` → `current = ['!']`.
+2. Process `'('`: Increment `balance` to 1; append to `current` → `current = ['!', '(']`.
+3. Process `'t'`: Append to `current` → `current = ['!', '(', 't']`.
+4. Process `')'`: Decrement `balance` to 0; append to `current` → `current = ['!', '(', 't', ')']`.
+5. Process `','`: `balance == 0`, so append `"!(t)"` to `parts` → `parts = ['!(t)']`; reset `current`.
+6. Process `'f'`: Append to `current` → `current = ['f']`.
+7. Finalize: Append `"f"` to `parts` → `parts = ['!(t)', 'f']`.
+
+Output:
+```plaintext
+['!(t)', 'f']
+```
+
+#### Test Case 3: `"t,!(f)"`
+Input:
+```plaintext
+"t,!(f)"
+```
+Steps:
+1. Process `'t'`: Append to `current` → `current = ['t']`.
+2. Process `','`: `balance == 0`, so append `"t"` to `parts` → `parts = ['t']`; reset `current`.
+3. Process `'!'`: Append to `current` → `current = ['!']`.
+4. Process `'('`: Increment `balance` to 1; append to `current` → `current = ['!', '(']`.
+5. Process `'f'`: Append to `current` → `current = ['!', '(', 'f']`.
+6. Process `')'`: Decrement `balance` to 0; append to `current` → `current = ['!', '(', 'f', ')']`.
+7. Finalize: Append `"!(f)"` to `parts` → `parts = ['t', '!(f)']`.
+
+Output:
+```plaintext
+['t', '!(f)']
+```
+
+---
+
+### **Complexity Analysis**
+#### **Time Complexity**
+1. Splitting expressions using `splitSubExpressions` involves traversing the string:
+   - Let \(n\) be the length of the expression.
+   - Splitting requires \(O(n)\) traversal.
+2. Recursive evaluation processes each sub-expression:
+   - For nested expressions, the function may call itself multiple times, but each character is processed only once.
+3. Overall: \(O(n)\).
+
+#### **Space Complexity**
+- Recursive calls and string slicing require stack space proportional to the depth of nesting:
+  - Let \(d\) be the maximum depth of nested parentheses.
+  - Space complexity is \(O(d)\).
+
+---
+
+### **Step-by-Step Execution**
+#### Input: `expression = "&( |(f,t), !(f) )"
+
+1. **Initial Evaluation**:
+   - Expression: `&( |(f,t), !(f) )`
+   - Operator: `&`
+   - Inner: `|(f,t),!(f)`
+
+2. **Split Sub-Expressions**:
+   - Input to `splitSubExpressions`: `|(f,t),!(f)`
+   - Result: `['|(f,t)', '!(f)']`
+
+3. **Recursive Evaluation**:
+   - Evaluate `|(f,t)`:
+     - Operator: `|`
+     - Inner: `f,t`
+     - Split: `['f', 't']`
+     - Results: `[False, True]`
+     - OR result: `True`.
+   - Evaluate `!(f)`:
+     - Operator: `!`
+     - Inner: `f`
+     - Result: `not False` → `True`.
+
+4. **Final AND Evaluation**:
+   - Sub-expressions: `[True, True]`
+   - AND result: `True`.
+
+Output: `True`.
+
+---
+
+### **Key Insights**
+- Efficient handling of nested parentheses is crucial.
+- Recursive evaluation simplifies operator handling.
+- Slicing (`expr[2:-1]`) isolates inner expressions for recursive processing.
 
 ---
 
