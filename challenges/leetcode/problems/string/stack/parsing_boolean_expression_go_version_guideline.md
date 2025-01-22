@@ -80,7 +80,7 @@ true
 
 # Pseudocode
 
-```plaintext
+```plaintext 
 Initialize an empty stack to hold both operators and boolean values
 
 For each character in the expression:
@@ -224,6 +224,90 @@ func parseBoolExpr(expression string) bool {
 
     return s[0].(bool)
 }
+```
+
+### **Explanation of the Code**
+
+1. **Stack Initialization**:
+   - The `s` stack is used to process characters and intermediate results from the expression.
+
+2. **Character Processing**:
+   - **Operators (`!`, `&`, `|`) and Parentheses (`(`, `)`)**:
+     - Push operators and parentheses onto the stack for later processing.
+   - **Boolean Values (`t`, `f`)**:
+     - Convert `'t'` to `true` and `'f'` to `false` and push them onto the stack.
+
+3. **Closing Parenthesis Handling**:
+   - When encountering `')'`:
+     - Collect all boolean values between the last `'('`.
+     - Determine the operator (`!`, `&`, `|`) from the stack.
+     - Evaluate the sub-expression based on the operator:
+       - **NOT (`!`)**: Negate the single boolean value.
+       - **AND (`&`)**: Return `true` if all values are `true`; otherwise, `false`.
+       - **OR (`|`)**: Return `true` if at least one value is `true`; otherwise, `false`.
+     - Push the result back onto the stack.
+
+4. **Final Result**:
+   - After processing the entire expression, the result will be at the top of the stack.
+
+### **Test Cases for Stack-Based Implementation**
+
+#### Test Case 1: `"!(f)"`
+Input:
+```plaintext
+!(f)
+```
+**Steps**:
+1. Push `'!'`, `'('`, and `false` (`f`) onto the stack.
+2. Encounter `')'`:
+   - Pop `false`.
+   - Negate: `!false = true`.
+   - Push `true` back onto the stack.
+3. Final result: `true`.
+
+Output:
+```plaintext
+true
+```
+
+---
+
+#### Test Case 2: `"&(t,f)"`
+Input:
+```plaintext
+&(t,f)
+```
+**Steps**:
+1. Push `'&'`, `'('`, `true` (`t`), and `false` (`f`) onto the stack.
+2. Encounter `')'`:
+   - Pop `false` and `true`.
+   - Apply `&`: `true AND false = false`.
+   - Push `false` back onto the stack.
+3. Final result: `false`.
+
+Output:
+```plaintext
+false
+```
+
+---
+
+#### Test Case 3: `"|(f,t,f)"`
+Input:
+```plaintext
+|(f,t,f)
+```
+**Steps**:
+1. Push `'|'`, `'('`, `false` (`f`), `true` (`t`), and `false` (`f`) onto the stack.
+2. Encounter `')'`:
+   - Pop `false`, `true`, and `false`.
+   - Apply `|`: `false OR true OR false = true`.
+   - Push `true` back onto the stack.
+3. Final result: `true`.
+
+Output:
+```plaintext
+true
 ```
 
 ---
