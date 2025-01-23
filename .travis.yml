@@ -3,7 +3,7 @@ jobs:
   include:
     # --- Go job for reference ---
     - language: go
-      go: 1.19.x
+      go: 1.23.x
       cache:
         directories:
           - $HOME/.cache/go-build
@@ -12,7 +12,7 @@ jobs:
         - GOPROXY=https://proxy.golang.org
         - GO111MODULE=on
         - GOARCH=amd64
-        - GO_FOR_RELEASE=1.19
+        - GO_FOR_RELEASE=1.23
       script:
         - go test -v ./...
         - go test -v -race -coverprofile=coverage.txt -covermode=atomic -json ./...
