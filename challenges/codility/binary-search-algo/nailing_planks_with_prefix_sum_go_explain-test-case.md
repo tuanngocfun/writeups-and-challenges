@@ -15,7 +15,7 @@ The **Nailing Planks** problem involves the following scenario:
 - Nails: `C = [2, 6]`
 
 Plank 1 (\([1..4]\)) is nailed by nail at position `2`. 
-Plank 2 (\([4..5]\)) is nailed by nail at position `6`. 
+Plank 2 (\([4..5]\)) is nailed by nail `6`. 
 
 Result: All planks are nailed, and the answer is `2` (the two nails used).
 
@@ -246,4 +246,15 @@ Nails: `[2, 3]`
 - Plank 1 is nailed by nails at positions `2` and `3`.
 - Plank 2 cannot be nailed because there are no nails in the range `[6, 8]`.
 - **Result:** `-1` (impossible to nail all planks).
+
+---
+
+# References for Additional Solutions
+
+For more explanations and solutions, you can check out these resources:
+
+1. **Codility Official Lesson**: [Nailing Planks Problem on Codility](https://app.codility.com/programmers/lessons/14-binary_search_algorithm/nailing_planks/)
+2. **Martin Kysel's Blog**: [Detailed Explanation and Solution](https://martinkysel.com/codility-nailingplanks-solution/)
+3. **Code Says Blog**: [Solution Breakdown](https://codesays.com/2014/solution-to-nailing-planks-by-codility/)
+4. **YouTube Video**: [Visual Walkthrough of the Solution](https://www.youtube.com/watch?v=WO8Ww4fxYpk)
 
