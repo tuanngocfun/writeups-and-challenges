@@ -37,7 +37,7 @@ jobs:
             pip install pytest pytest-benchmark
       - run:
           name: Run pytest
-          command: pytest
+          command: pytest  --verbose
 
 workflows:
   version: 2
