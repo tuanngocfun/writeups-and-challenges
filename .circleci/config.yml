@@ -1,14 +1,15 @@
-# CircleCI 2.0 configuration file
+# CircleCI 2.1 configuration file
 version: 2.1
+
 jobs:
   # Go build and test job
   go_build:
     docker:
-      - image: golang:1.23
-    working_directory: /go/src/github.com/{{ORG_NAME}}/{{REPO_NAME}}
+      - image: cimg/go:1.23
+    working_directory: /home/circleci/go/src/github.com/{{ORG_NAME}}/{{REPO_NAME}}
     steps:
       - checkout
-      - run: go get -v -t -d ./...
+      - run: go mod tidy
       - run:
           name: Run unit tests
           command: go test -v ./...
@@ -22,7 +23,7 @@ jobs:
   # Python test job
   python_test:
     docker:
-      - image: circleci/python:3.9
+      - image: cimg/python:3.9
     steps:
       - checkout
       - run:
@@ -37,7 +38,7 @@ jobs:
             pip install pytest pytest-benchmark
       - run:
           name: Run pytest
-          command: pytest  --verbose
+          command: pytest --verbose
 
 workflows:
   version: 2
