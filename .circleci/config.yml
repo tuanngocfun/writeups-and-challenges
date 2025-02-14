@@ -46,17 +46,24 @@ jobs:
   # Rust build and test job
   rust_build:
     docker:
-      - image: cimg/rust:1.75  # Use a stable Rust image
-    working_directory: /home/circleci/project/challenges/my_rust  # Rust project directory
+      - image: cimg/rust:1.75  # Use a Rust 1.75 CircleCI image
+    working_directory: ~/project/challenges/my_rust
     steps:
       - checkout
+      - run:
+          name: Find Cargo.toml
+          command: |
+            if [ ! -f Cargo.toml ]; then
+              echo "Error: Cargo.toml not found!"
+              exit 1
+            fi
       - run:
           name: Install Rust Dependencies
           command: |
             rustup update
             rustup component add clippy rustfmt
       - run:
-          name: Run build.rs (Generate mod.rs)
+          name: Build Rust Project
           command: cargo build --verbose
       - run:
           name: Run Clippy (Linting)
