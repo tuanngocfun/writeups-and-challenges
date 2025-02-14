@@ -45,21 +45,21 @@ jobs:
 
   # Rust build and test job
   rust_build:
-    docker:
-      - image: cimg/rust:1.75  # Use a Rust 1.75 CircleCI image
-    working_directory: ~/project
-    steps:
-      - checkout
-      - run: ls -la ~/project/challenges/my_rust
-      - run: find ~/project -name "Cargo.toml"
-      - run:
-          name: Find Cargo.toml
-          command: |
-            if [ ! -f challenges/my_rust/Cargo.toml ]; then
-              echo "Error: Cargo.toml not found!"
-              exit 1
-            fi
-      - run:
+  docker:
+    - image: cimg/rust:1.75
+  working_directory: ~/project
+  steps:
+    - checkout
+    - run: ls -la ~/project/challenges/my_rust
+    - run: find ~/project -name "Cargo.toml"
+    - run:
+        name: Find Cargo.toml
+        command: |
+          if [ ! -f challenges/my_rust/Cargo.toml ]; then
+            echo "Error: Cargo.toml not found!"
+            exit 1
+          fi
+    - run:
         name: Install Rust Dependencies
         command: |
           rustup update
