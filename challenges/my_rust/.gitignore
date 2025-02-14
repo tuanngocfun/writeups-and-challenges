@@ -1,0 +1,31 @@
+# Ignore target directory (compiled Rust files)
+target/
+
+# Ignore Cargo.lock for libraries (not needed for packages)
+Cargo.lock
+
+# Ignore automatically generated mod.rs (it is recreated by build.rs)
+src/modules/mod.rs
+
+# Ignore intermediate build files
+*.rlib
+*.rmeta
+*.d
+*.o
+*.so
+*.a
+*.exe
+*.dll
+
+# Ignore test binaries
+tests/*.d
+tests/*.o
+tests/*.exe
+
+# Ignore incremental compilation cache
+target/**/incremental/
+target/**/dep-graph.bin
+target/**/query-cache.bin
+target/**/work-products.bin
+
+
