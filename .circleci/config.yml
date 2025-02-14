@@ -50,8 +50,6 @@ jobs:
     working_directory: ~/project
     steps:
       - checkout
-      - run: ls -la ~/project/challenges/my_rust
-      - run: find ~/project -name "Cargo.toml"
       - run:
           name: Find Cargo.toml
           command: |
