@@ -2,7 +2,7 @@
 version: 2.1
 
 orbs:
-  rust: circleci/rust@1.6.2  # Use the official Rust Orb
+  rust: circleci/rust@1.6.2 # Use the official Rust Orb
 
 jobs:
   # Go build and test job
@@ -45,37 +45,37 @@ jobs:
 
   # Rust build and test job
   rust_build:
-  docker:
-    - image: cimg/rust:1.75
-  working_directory: ~/project
-  steps:
-    - checkout
-    - run: ls -la ~/project/challenges/my_rust
-    - run: find ~/project -name "Cargo.toml"
-    - run:
-        name: Find Cargo.toml
-        command: |
-          if [ ! -f challenges/my_rust/Cargo.toml ]; then
-            echo "Error: Cargo.toml not found!"
-            exit 1
-          fi
-    - run:
-        name: Install Rust Dependencies
-        command: |
-          rustup update
-          rustup component add clippy rustfmt
-    - run:
-        name: Build Rust Project
-        working_directory: challenges/my_rust
-        command: cargo build --verbose
-    - run:
-        name: Run Clippy (Linting)
-        working_directory: challenges/my_rust
-        command: cargo clippy --all-targets --all-features -- -D warnings
-    - run:
-        name: Run Rust Tests
-        working_directory: challenges/my_rust
-        command: cargo test --verbose
+    docker:
+      - image: cimg/rust:1.75
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run: ls -la ~/project/challenges/my_rust
+      - run: find ~/project -name "Cargo.toml"
+      - run:
+          name: Find Cargo.toml
+          command: |
+            if [ ! -f challenges/my_rust/Cargo.toml ]; then
+              echo "Error: Cargo.toml not found!"
+              exit 1
+            fi
+      - run:
+          name: Install Rust Dependencies
+          command: |
+            rustup update
+            rustup component add clippy rustfmt
+      - run:
+          name: Build Rust Project
+          working_directory: challenges/my_rust
+          command: cargo build --verbose
+      - run:
+          name: Run Clippy (Linting)
+          working_directory: challenges/my_rust
+          command: cargo clippy --all-targets --all-features -- -D warnings
+      - run:
+          name: Run Rust Tests
+          working_directory: challenges/my_rust
+          command: cargo test --verbose
 
 workflows:
   version: 2
@@ -83,5 +83,5 @@ workflows:
     jobs:
       - go_build
       - python_test
-      - rust_build  # Added Rust job to the workflow
+      - rust_build # Added Rust job to the workflow
 
