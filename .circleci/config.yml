@@ -60,19 +60,22 @@ jobs:
               exit 1
             fi
       - run:
-          name: Install Rust Dependencies
-          command: |
-            rustup update
-            rustup component add clippy rustfmt
-      - run:
-          name: Build Rust Project
-          command: cargo build --verbose
-      - run:
-          name: Run Clippy (Linting)
-          command: cargo clippy --all-targets --all-features -- -D warnings
-      - run:
-          name: Run Rust Tests
-          command: cargo test --verbose
+        name: Install Rust Dependencies
+        command: |
+          rustup update
+          rustup component add clippy rustfmt
+    - run:
+        name: Build Rust Project
+        working_directory: challenges/my_rust
+        command: cargo build --verbose
+    - run:
+        name: Run Clippy (Linting)
+        working_directory: challenges/my_rust
+        command: cargo clippy --all-targets --all-features -- -D warnings
+    - run:
+        name: Run Rust Tests
+        working_directory: challenges/my_rust
+        command: cargo test --verbose
 
 workflows:
   version: 2
