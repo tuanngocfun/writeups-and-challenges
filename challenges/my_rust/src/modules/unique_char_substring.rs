@@ -33,11 +33,12 @@ mod tests {
     
     #[test]
     fn test_has_special_substring() {
-        assert_eq!(Solution::has_special_substring("aaabaaa".to_string(), 3), true);
-        assert_eq!(Solution::has_special_substring("abc".to_string(), 2), false);
-        assert_eq!(Solution::has_special_substring("aabaa".to_string(), 2), true);
-        assert_eq!(Solution::has_special_substring("aaaa".to_string(), 2), false);
-        assert_eq!(Solution::has_special_substring("abba".to_string(), 2), true);
+        assert!(Solution::has_special_substring("aaabaaa".to_string(), 3));
+        assert!(!Solution::has_special_substring("abc".to_string(), 2));
+        assert!(Solution::has_special_substring("aabaa".to_string(), 2));
+        assert!(!Solution::has_special_substring("aaaa".to_string(), 2));
+        assert!(Solution::has_special_substring("abba".to_string(), 2));
     }
 }
+
 
