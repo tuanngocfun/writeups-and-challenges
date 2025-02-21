@@ -1,5 +1,29 @@
 # Finding the Highest-Paid Employee per Department in SQL
 
+## Employee Data Table
+
+Below is a sample dataset for the `employee` table:
+
+```markdown
+| id | firstname | lastname | salary | dept |
+|----|-----------|----------|--------|------|
+| 1  | Alice     | Smith    | 50000  | HR   |
+| 2  | Bob       | Jones    | 60000  | HR   |
+| 3  | Charlie   | Brown    | 70000  | IT   |
+| 4  | Dave      | White    | 75000  | IT   |
+| 5  | Eve       | Black    | 55000  | HR   |
+| 6  | Frank     | Wilson   | 80000  | IT   |
+```
+
+### Explanation:
+- `id`: Unique identifier for each employee.
+- `firstname`: Employee's first name.
+- `lastname`: Employee's last name.
+- `salary`: Employee's salary.
+- `dept`: Department to which the employee belongs.
+
+This dataset will be used in various SQL queries to retrieve the highest salary per department.
+
 ## Overview
 A common SQL challenge is retrieving the **highest-paid employee(s) per department**, including their **lastname, salary, and department**.
 
