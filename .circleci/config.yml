@@ -83,12 +83,28 @@ jobs:
           POSTGRES_USER: circleci
           POSTGRES_DB: test_db
           POSTGRES_HOST_AUTH_METHOD: trust
+          PGDATA: /var/lib/postgresql/data
     steps:
       - checkout
       - run:
           name: Start PostgreSQL
           command: |
-            sudo -u postgres /usr/local/bin/docker-entrypoint.sh postgres &
+            # Ensure the data directory is writable
+            sudo mkdir -p /var/lib/postgresql/data
+            sudo chown postgres:postgres /var/lib/postgresql/data
+            # Start PostgreSQL as the postgres user, explicitly binding to localhost
+            sudo -u postgres /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses='localhost' &
+            # Give it a moment to initialize
+            sleep 5
+      - run:
+          name: Check PostgreSQL Status
+          command: |
+            # Check if PostgreSQL is running
+            ps aux | grep postgres || echo "PostgreSQL not running"
+            # Check the listening port
+            netstat -tuln | grep 5432 || echo "Nothing listening on 5432"
+            # Check logs for errors
+            cat /var/log/postgresql/postgresql-14-main.log || echo "No log file found"
       - run:
           name: Wait for PostgreSQL to be ready
           command: |
@@ -101,7 +117,7 @@ jobs:
           name: Install Dependencies
           command: |
             sudo apt-get update
-            sudo apt-get install -y postgresql-server-dev-14 libcommon-sense-perl libjson-perl libjson-xs-perl libpopt0 libtypes-serialiser-perl logrotate ssl-cert
+            sudo apt-get install -y postgresql-server-dev-14
       - run:
           name: Install pgTAP
           command: |
