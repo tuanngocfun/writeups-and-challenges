@@ -87,21 +87,25 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Prepare PostgreSQL Data Directory
+          name: Initialize PostgreSQL
           command: |
+            # Create and set permissions for the data directory
             sudo mkdir -p /var/lib/postgresql/data
             sudo chown -R postgres:postgres /var/lib/postgresql/data
+            # Check if the database is already initialized
+            if [ ! -f /var/lib/postgresql/data/PG_VERSION ]; then
+              sudo -u postgres /usr/lib/postgresql/14/bin/initdb -D /var/lib/postgresql/data --username=circleci --auth=trust
+            fi
             ls -ld /var/lib/postgresql/data
       - run:
-          name: Start PostgreSQL with Debug
+          name: Start PostgreSQL
           command: |
-            # Run the entrypoint script in the foreground with debugging
-            sudo -u postgres bash -x /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses='localhost'
-          background: true # Still run in background for CI flow
+            # Start PostgreSQL manually
+            sudo -u postgres /usr/lib/postgresql/14/bin/postgres -D /var/lib/postgresql/data -c listen_addresses='localhost' &
+            sleep 5
       - run:
           name: Check PostgreSQL Status
           command: |
-            sleep 5  # Give it time to start
             ps aux | grep [p]ostgres || echo "No PostgreSQL processes found"
             netstat -tuln | grep 5432 || echo "Nothing listening on 5432"
             cat /var/lib/postgresql/data/pg_log/*.log 2>/dev/null || cat /var/log/postgresql/postgresql-14-main.log 2>/dev/null || echo "No log files found"
