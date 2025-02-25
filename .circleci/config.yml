@@ -86,6 +86,9 @@ jobs:
     steps:
       - checkout
       - run:
+        name: Check PostgreSQL Logs
+        command: cat /var/log/postgresql/postgresql-14-main.log || echo "No log file found."
+      - run:
           name: Wait for PostgreSQL to be ready
           command: |
             until pg_isready -h localhost -p 5432; do
