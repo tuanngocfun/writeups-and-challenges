@@ -78,46 +78,26 @@ jobs:
   # SQL Testing with PostgreSQL and pgTAP
   sql_test:
     docker:
-      # Primary container: Use a lightweight base image for running steps
-      - image: cimg/base:current
-      # Secondary container: PostgreSQL service
-      - image: cimg/postgres:14.0
+      - image: xenoterracide/postgres-pgtap:latest-1.1.0
         environment:
           POSTGRES_USER: circleci
           POSTGRES_DB: test_db
-          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_PASSWORD: your_password # Replace with a secure password
     steps:
       - checkout
       - run:
-          name: Install Dependencies
+          name: Wait for PostgreSQL to be ready
           command: |
-            sudo apt-get update
-            sudo apt-get install -y postgresql-server-dev-14 make gcc git
-      - run:
-          name: Clone pgTAP Repository
-          command: |
-            git clone https://github.com/theory/pgtap.git
-            cd pgtap
-            make
-            sudo make install
-      - run:
-          name: Wait for PostgreSQL to be Ready
-          command: |
-            until pg_isready -h localhost -p 5432 -U circleci; do
+            until pg_isready -h localhost -p 5432 -U $POSTGRES_USER; do
               echo "Waiting for PostgreSQL to start..."
               sleep 1
             done
-          # Create the pgTAP extension in the test database
-      - run:
-          name: Create pgTAP Extension
-          command: |
-            psql -h localhost -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
       - run:
           name: Run SQL Tests
           command: |
             for file in $(find . -type f -name "*.sql"); do
               echo "Running test: $file"
-              psql -h localhost -U circleci -d test_db -f "$file"
+              psql -h localhost -U $POSTGRES_USER -d $POSTGRES_DB -f "$file"
             done
 
 workflows:
