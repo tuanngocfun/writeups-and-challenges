@@ -76,6 +76,7 @@ jobs:
           command: cargo test --verbose
 
   # SQL Testing with PostgreSQL and pgTAP
+  jobs:
   sql_test:
     docker:
       - image: cimg/postgres:14.0
@@ -85,10 +86,15 @@ jobs:
     steps:
       - checkout
       - run:
+          name: Add PostgreSQL Repository and Install Dependencies
+          command: |
+            sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+            wget -qO - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+            sudo apt-get update
+            sudo apt-get install -y postgresql-server-dev-14 postgresql-contrib
+      - run:
           name: Install pgTAP
           command: |
-            sudo apt-get update
-            sudo apt-get install -y postgresql-server-dev-14
             git clone https://github.com/theory/pgtap.git
             cd pgtap
             make
