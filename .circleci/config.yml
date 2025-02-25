@@ -90,7 +90,7 @@ jobs:
             sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
             wget -qO - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
             sudo apt-get update
-            sudo apt-get install -y postgresql-server-dev-14 postgresql-14-contrib libcommon-sense-perl libjson-perl libjson-xs-perl libpopt0 libtypes-serialiser-perl logrotate ssl-cert
+            sudo apt-get install -y postgresql-server-dev-14 libcommon-sense-perl libjson-perl libjson-xs-perl libpopt0 libtypes-serialiser-perl logrotate ssl-cert
       - run:
           name: Install pgTAP
           command: |
@@ -115,7 +115,7 @@ jobs:
           command: |
             for file in $(find . -type f -name "*.sql"); do
               echo "Running test: $file"
-              psql -h localhost -U circleci -d test_db -f $file
+              psql -h localhost -U circleci -d test_db -f "$file"
             done
 
 workflows:
