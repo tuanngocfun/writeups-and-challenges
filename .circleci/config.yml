@@ -75,6 +75,36 @@ jobs:
           working_directory: challenges/my_rust
           command: cargo test --verbose
 
+  # SQL Testing with PostgreSQL and pgTAP
+  sql_test:
+    docker:
+      - image: cimg/postgres:14.0
+        environment:
+          POSTGRES_USER: circleci
+          POSTGRES_DB: test_db
+    steps:
+      - checkout
+      - run:
+          name: Install pgTAP
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y postgresql-server-dev-14
+            git clone https://github.com/theory/pgtap.git
+            cd pgtap
+            make
+            sudo make install
+      - run:
+          name: Create pgTAP Extension
+          command: |
+            psql -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
+      - run:
+          name: Run SQL Tests
+          command: |
+            for file in $(find . -type f -name "*.sql"); do
+              echo "Running test: $file"
+              psql -U circleci -d test_db -f $file
+            done
+
 workflows:
   version: 2
   build_and_test:
@@ -82,4 +112,4 @@ workflows:
       - go_build
       - python_test
       - rust_build # Added Rust job to the workflow
-
+      - sql_test
