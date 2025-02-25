@@ -89,10 +89,17 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install PostgreSQL Client
+          name: Install Dependencies
           command: |
             sudo apt-get update
-            sudo apt-get install -y postgresql-client
+            sudo apt-get install -y postgresql-server-dev-14 make gcc git
+      - run:
+          name: Clone pgTAP Repository
+          command: |
+            git clone https://github.com/theory/pgtap.git
+            cd pgtap
+            make
+            sudo make install
       - run:
           name: Wait for PostgreSQL to be Ready
           command: |
@@ -100,16 +107,11 @@ jobs:
               echo "Waiting for PostgreSQL to start..."
               sleep 1
             done
-            echo "PostgreSQL is ready"
+          # Create the pgTAP extension in the test database
       - run:
-          name: Install pgTAP
+          name: Create pgTAP Extension
           command: |
-            git clone https://github.com/theory/pgtap
-            pwd
-            ls
-            cd pgtap
-            # Install pgTAP SQL file into the database instead of building locally
-            psql -h localhost -U circleci -d test_db -f sql/pgtap.sql
+            psql -h localhost -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
       - run:
           name: Run SQL Tests
           command: |
