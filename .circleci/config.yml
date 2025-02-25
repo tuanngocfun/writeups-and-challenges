@@ -77,42 +77,42 @@ jobs:
 
   # SQL Testing with PostgreSQL and pgTAP
   sql_test:
-  docker:
-    - image: cimg/postgres:14.0
-      environment:
-        POSTGRES_USER: circleci
-        POSTGRES_DB: test_db
-  steps:
-    - checkout
-    - run:
-        name: Add PostgreSQL Repository and Install Dependencies
-        command: |
-          sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-          wget -qO - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-          sudo apt-get update
-          sudo apt-get install -y postgresql-server-dev-14 postgresql-contrib
-    - run:
-        name: Install pgTAP
-        command: |
-          git clone https://github.com/theory/pgtap.git
-          cd pgtap
-          make
-          sudo make install
-    - run:
-        name: Start PostgreSQL
-        command: |
-          sudo service postgresql start
-    - run:
-        name: Create pgTAP Extension
-        command: |
-          psql -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
-    - run:
-        name: Run SQL Tests
-        command: |
-          for file in $(find . -type f -name "*.sql"); do
-            echo "Running test: $file"
-            psql -U circleci -d test_db -f $file
-          done
+    docker:
+      - image: cimg/postgres:14.0
+        environment:
+          POSTGRES_USER: circleci
+          POSTGRES_DB: test_db
+    steps:
+      - checkout
+      - run:
+          name: Add PostgreSQL Repository and Install Dependencies
+          command: |
+            sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+            wget -qO - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+            sudo apt-get update
+            sudo apt-get install -y postgresql-server-dev-14 postgresql-contrib
+      - run:
+          name: Install pgTAP
+          command: |
+            git clone https://github.com/theory/pgtap.git
+            cd pgtap
+            make
+            sudo make install
+      - run:
+          name: Start PostgreSQL
+          command: |
+            sudo service postgresql start
+      - run:
+          name: Create pgTAP Extension
+          command: |
+            psql -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
+      - run:
+          name: Run SQL Tests
+          command: |
+            for file in $(find . -type f -name "*.sql"); do
+              echo "Running test: $file"
+              psql -U circleci -d test_db -f $file
+            done
 
 workflows:
   version: 2
