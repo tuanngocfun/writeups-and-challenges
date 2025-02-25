@@ -82,23 +82,9 @@ jobs:
         environment:
           POSTGRES_USER: circleci
           POSTGRES_DB: test_db
+          POSTGRES_HOST_AUTH_METHOD: trust
     steps:
       - checkout
-      - run:
-          name: Add PostgreSQL Repository and Install Dependencies
-          command: |
-            sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-            wget -qO - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-            sudo apt-get update
-            sudo apt-get install -y postgresql-server-dev-14 libcommon-sense-perl libjson-perl libjson-xs-perl libpopt0 libtypes-serialiser-perl logrotate ssl-cert
-            sudo systemctl restart postgresql
-      - run:
-          name: Install pgTAP
-          command: |
-            git clone https://github.com/theory/pgtap
-            cd pgtap
-            make
-            sudo make install
       - run:
           name: Wait for PostgreSQL to be ready
           command: |
@@ -108,11 +94,23 @@ jobs:
             done
             echo "PostgreSQL is ready"
       - run:
+          name: Install Dependencies
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y postgresql-server-dev-14
+      - run:
+          name: Install pgTAP
+          command: |
+            git clone https://github.com/theory/pgtap
+            cd pgtap
+            make
+            sudo make install
+      - run:
           name: Create pgTAP Extension
           command: |
             psql -h localhost -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
       - run:
-          name: Run SQL Tests
+          name: Run SQL tests
           command: |
             for file in $(find . -type f -name "*.sql"); do
               echo "Running test: $file"
