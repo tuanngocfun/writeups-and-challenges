@@ -89,24 +89,26 @@ jobs:
       - run:
           name: Start PostgreSQL
           command: |
-            # Ensure the data directory is writable
+            # Explicitly create and set permissions for the data directory
             sudo mkdir -p /var/lib/postgresql/data
-            sudo chown postgres:postgres /var/lib/postgresql/data
-            # Start PostgreSQL as the postgres user, explicitly binding to localhost
+            sudo chown -R postgres:postgres /var/lib/postgresql/data
+            # Verify the directory exists and is accessible
+            ls -ld /var/lib/postgresql/data
+            # Start PostgreSQL as the postgres user
             sudo -u postgres /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses='localhost' &
-            # Give it a moment to initialize
+            # Wait briefly for initialization
             sleep 5
       - run:
           name: Check PostgreSQL Status
           command: |
-            # Check if PostgreSQL is running
-            ps aux | grep postgres || echo "PostgreSQL not running"
-            # Check the listening port
+            # Check running processes
+            ps aux | grep [p]ostgres || echo "No PostgreSQL processes found"
+            # Check listening ports
             netstat -tuln | grep 5432 || echo "Nothing listening on 5432"
-            # Check logs for errors
-            cat /var/log/postgresql/postgresql-14-main.log || echo "No log file found"
+            # Check logs (if they exist)
+            cat /var/lib/postgresql/data/pg_log/*.log 2>/dev/null || cat /var/log/postgresql/postgresql-14-main.log 2>/dev/null || echo "No log files found"
       - run:
-          name: Wait for PostgreSQL to be ready
+          name: Wait for PostgreSQL to be Ready
           command: |
             until pg_isready -h localhost -p 5432; do
               echo "Waiting for PostgreSQL to start..."
