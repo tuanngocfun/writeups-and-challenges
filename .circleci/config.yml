@@ -78,61 +78,36 @@ jobs:
   # SQL Testing with PostgreSQL and pgTAP
   sql_test:
     docker:
+      # Primary container: Use a lightweight base image for running steps
+      - image: cimg/base:current
+      # Secondary container: PostgreSQL service
       - image: cimg/postgres:14.0
         environment:
           POSTGRES_USER: circleci
           POSTGRES_DB: test_db
           POSTGRES_HOST_AUTH_METHOD: trust
-          PGDATA: /var/lib/postgresql/data
     steps:
       - checkout
       - run:
-          name: Initialize PostgreSQL
+          name: Install PostgreSQL Client
           command: |
-            # Create and set permissions for the data directory
-            sudo mkdir -p /var/lib/postgresql/data
-            sudo chown -R postgres:postgres /var/lib/postgresql/data
-            # Check if the database is already initialized
-            if [ ! -f /var/lib/postgresql/data/PG_VERSION ]; then
-              sudo -u postgres /usr/lib/postgresql/14/bin/initdb -D /var/lib/postgresql/data --username=circleci --auth=trust
-            fi
-            ls -ld /var/lib/postgresql/data
-      - run:
-          name: Start PostgreSQL
-          command: |
-            # Start PostgreSQL manually
-            sudo -u postgres /usr/lib/postgresql/14/bin/postgres -D /var/lib/postgresql/data -c listen_addresses='localhost' &
-            sleep 5
-      - run:
-          name: Check PostgreSQL Status
-          command: |
-            ps aux | grep [p]ostgres || echo "No PostgreSQL processes found"
-            netstat -tuln | grep 5432 || echo "Nothing listening on 5432"
-            cat /var/lib/postgresql/data/pg_log/*.log 2>/dev/null || cat /var/log/postgresql/postgresql-14-main.log 2>/dev/null || echo "No log files found"
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
       - run:
           name: Wait for PostgreSQL to be Ready
           command: |
-            until pg_isready -h localhost -p 5432; do
+            until pg_isready -h localhost -p 5432 -U circleci; do
               echo "Waiting for PostgreSQL to start..."
               sleep 1
             done
             echo "PostgreSQL is ready"
       - run:
-          name: Install Dependencies
-          command: |
-            sudo apt-get update
-            sudo apt-get install -y postgresql-server-dev-14
-      - run:
           name: Install pgTAP
           command: |
             git clone https://github.com/theory/pgtap
             cd pgtap
-            make
-            sudo make install
-      - run:
-          name: Create pgTAP Extension
-          command: |
-            psql -h localhost -U circleci -d test_db -c "CREATE EXTENSION pgtap;"
+            # Install pgTAP SQL file into the database instead of building locally
+            psql -h localhost -U circleci -d test_db -f sql/pgtap.sql
       - run:
           name: Run SQL Tests
           command: |
