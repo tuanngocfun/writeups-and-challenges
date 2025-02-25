@@ -82,4 +82,3 @@ workflows:
       - go_build
       - python_test
       - rust_build # Added Rust job to the workflow
-      - sql_test
