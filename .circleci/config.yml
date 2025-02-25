@@ -76,7 +76,6 @@ jobs:
           command: cargo test --verbose
 
   # SQL Testing with PostgreSQL and pgTAP
-  jobs:
   sql_test:
     docker:
       - image: cimg/postgres:14.0
