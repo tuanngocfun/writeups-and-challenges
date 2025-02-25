@@ -105,6 +105,7 @@ jobs:
           name: Install pgTAP
           command: |
             git clone https://github.com/theory/pgtap
+            pwd
             ls
             cd pgtap
             # Install pgTAP SQL file into the database instead of building locally
