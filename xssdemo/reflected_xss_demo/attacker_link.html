@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Malicious Page</title>
+</head>
+<body>
+    <p>Click the link below to claim your free prize!</p>
+    <!-- Malicious link that injects JavaScript via the "name" parameter -->
+    <a href="http://localhost:5000/?name=<script>alert('XSS')</script>">
+        Claim Your Prize
+    </a>
+</body>
+</html>
