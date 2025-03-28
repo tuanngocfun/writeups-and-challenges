@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Safe Code: All Protections In Place</title>
+  <!-- CSP nghiêm ngặt: chỉ cho phép script từ cùng domain, không cho phép inline script -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self';">
+</head>
+<body>
+  <h2>Safe Code: All Protections In Place</h2>
+  <p>Thử nhập payload: <code>&lt;img src=x onerror=alert('XSS')&gt;</code></p>
+  <input type="text" id="userInput" size="60" value="<img src=x onerror=alert('XSS')>">
+  <button onclick="submitInput()">Submit</button>
+  <hr>
+  <div id="output"></div>
+
+  <script>
+    // Một hàm sanitize cải tiến: loại bỏ thẻ <script> và attribute onerror (có thể mở rộng thêm)
+    function sanitizeInput(input) {
+      return input.replace(/onerror\s*=\s*(['"]).*?\1/gi, '')
+                  .replace(/<script.*?>.*?<\/script>/gi, '');
+    }
+    // Hàm escape output an toàn
+    function escapeHTML(input) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(input));
+      return div.innerHTML;
+    }
+    function submitInput() {
+      var input = document.getElementById('userInput').value;
+      var sanitized = sanitizeInput(input);
+      var escaped = escapeHTML(sanitized);
+      // Sử dụng innerHTML nhưng với nội dung đã được escape
+      document.getElementById('output').innerHTML = "Hello, " + escaped;
+    }
+  </script>
+</body>
+</html>

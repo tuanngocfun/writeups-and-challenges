@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Case 1: Missing Escape Output</title>
+  <!-- Giả sử CSP được cấu hình yếu (hoặc không hạn chế inline event) -->
+</head>
+<body>
+  <h2>Case 1: Missing Escape Output</h2>
+  <p>Payload mẫu: <code>&lt;img src=x onerror=alert('XSS')&gt;</code></p>
+  <!-- Input ban đầu (giả sử từ người dùng) -->
+  <input type="text" id="userInput" size="60" value="<img src=x onerror=alert('XSS')>">
+  <button onclick="submitInput()">Submit</button>
+  <hr>
+  <div id="output"></div>
+
+  <script>
+    // Hàm sanitize đơn giản: chỉ loại bỏ các thẻ <script> (không xử lý attributes)
+    function sanitizeInput(input) {
+      return input.replace(/<script.*?>.*?<\/script>/gi, '');
+    }
+    
+    function submitInput() {
+      var input = document.getElementById('userInput').value;
+      var sanitized = sanitizeInput(input);
+      // LỖI: Không escape output, dùng innerHTML trực tiếp
+      document.getElementById('output').innerHTML = "Hello, " + sanitized;
+    }
+  </script>
+</body>
+</html>

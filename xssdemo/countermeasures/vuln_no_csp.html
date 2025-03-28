@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Case 3: Missing CSP</title>
+  <!-- Không có CSP hoặc CSP không hạn chế inline script -->
+</head>
+<body>
+  <h2>Case 3: Missing CSP</h2>
+  <p>Payload mẫu: <code>alert('XSS from injected script');</code></p>
+  <input type="text" id="userInput" size="50" value="alert('XSS from injected script');">
+  <button onclick="injectScript()">Inject Script</button>
+  <hr>
+  <div id="output"></div>
+
+  <script>
+    // Giả sử chúng ta có sanitize & escape (ở đây chỉ làm mẫu)
+    function sanitize(input) {
+      // Ở đây ta cho rằng input an toàn
+      return input;
+    }
+    function escapeHTML(input) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(input));
+      return div.innerHTML;
+    }
+    function injectScript() {
+      var input = document.getElementById('userInput').value;
+      var sanitized = sanitize(input);
+      var escaped = escapeHTML(sanitized);
+      // LỖI: Dù đã escape, chúng ta tạo một thẻ script bằng innerHTML
+      // Nếu có CSP nghiêm ngặt, inline script này sẽ bị chặn.
+      // Ở đây vì thiếu CSP, script sẽ chạy.
+      var script = document.createElement('script');
+      script.innerHTML = escaped;
+      document.getElementById('output').appendChild(script);
+    }
+  </script>
+</body>
+</html>

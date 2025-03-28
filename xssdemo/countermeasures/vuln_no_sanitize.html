@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Case 2: Missing Sanitize Input</title>
+</head>
+<body>
+  <h2>Case 2: Missing Sanitize Input</h2>
+  <p>Payload mẫu (được dùng để inject vào attribute): <code>'); alert('XSS');//</code></p>
+  <!-- Input ban đầu (giả sử từ người dùng) -->
+  <input type="text" id="userInput" size="40" value="'); alert('XSS');//">
+  <button id="vulnButton">Click Me</button>
+
+  <script>
+    // LỖI: Không sanitize input khi chèn vào attribute HTML
+    function submitInput() {
+      var input = document.getElementById('userInput').value;
+      // Xây dựng thẻ button với attribute onclick trực tiếp chèn user input
+      // Nếu input = "'); alert('XSS');//" thì kết quả sẽ thành:
+      // onclick="alert(''); alert('XSS');//')"
+      document.getElementById('vulnButton').outerHTML =
+        '<button id="vulnButton" onclick="alert(\'' + input + '\')">Click Me</button>';
+    }
+    submitInput();
+  </script>
+</body>
+</html>
