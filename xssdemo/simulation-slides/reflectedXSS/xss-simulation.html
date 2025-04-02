@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XSS Attack Simulation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background-color: #ddd;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+        }
+        .tab.active {
+            background-color: #fff;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 0 5px 5px 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Email Client Styles */
+        .email-client {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .email-header {
+            background-color: #0078d7;
+            color: white;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .email-sidebar {
+            width: 200px;
+            background-color: #f0f0f0;
+            padding: 10px;
+            float: left;
+            height: 500px;
+        }
+        .email-list {
+            margin-bottom: 20px;
+        }
+        .email-folder {
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .email-folder:hover {
+            background-color: #e0e0e0;
+        }
+        .email-folder.active {
+            background-color: #d0d0d0;
+            font-weight: bold;
+        }
+        .email-item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            cursor: pointer;
+        }
+        .email-item:hover {
+            background-color: #f5f5f5;
+        }
+        .email-item.active {
+            background-color: #e5f1fb;
+        }
+        .email-item.unread {
+            font-weight: bold;
+        }
+        .email-sender {
+            font-weight: bold;
+        }
+        .email-subject {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .email-preview {
+            color: #666;
+            font-size: 0.9em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .email-content {
+            margin-left: 220px;
+            padding: 20px;
+            height: 460px;
+            overflow: auto;
+        }
+        .email-body {
+            padding: 20px 0;
+            line-height: 1.5;
+        }
+        .email-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #0078d7;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        /* SafeBank Styles */
+        .safebank-header {
+            background-color: #006633;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .safebank-logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .safebank-search {
+            padding: 20px;
+            text-align: center;
+            background-color: #f0f0f0;
+        }
+        .safebank-search input {
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .safebank-search button {
+            padding: 10px 20px;
+            background-color: #006633;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .safebank-content {
+            padding: 20px;
+            min-height: 300px;
+        }
+        
+        /* Alert Dialog Styles */
+        .alert-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .alert-box {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            width: 350px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        .alert-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .alert-icon {
+            width: 25px;
+            height: 25px;
+            margin-right: 10px;
+        }
+        .alert-title {
+            font-weight: bold;
+        }
+        .alert-message {
+            margin-bottom: 20px;
+        }
+        .alert-buttons {
+            text-align: right;
+        }
+        .alert-button {
+            padding: 5px 15px;
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        /* Animation */
+        @keyframes blink {
+            0% { background-color: transparent; }
+            50% { background-color: #ffcccc; }
+            100% { background-color: transparent; }
+        }
+        .blink {
+            animation: blink 1s ease-in-out 3;
+        }
+        
+        /* Step Indicator */
+        .step-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #ff9900;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 9000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>XSS Attack Simulation: Reflected XSS</h1>
+        <p>This is a simulated environment to demonstrate a reflected XSS attack. Click through the steps to see how it works.</p>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="email">Step 1: Email Client</div>
+            <div class="tab" data-tab="safebank">Step 2: SafeBank Website</div>
+            <div class="tab" data-tab="explanation">Explanation</div>
+        </div>
+        
+        <div class="tab-content active" id="email">
+            <div class="email-client">
+                <div class="email-header">
+                    <div>Email Client</div>
+                    <div>user@example.com</div>
+                </div>
+                <div class="email-sidebar">
+                    <div class="email-list">
+                        <div class="email-folder active">Inbox (1)</div>
+                        <div class="email-folder">Sent</div>
+                        <div class="email-folder">Drafts</div>
+                        <div class="email-folder">Spam</div>
+                        <div class="email-folder">Trash</div>
+                    </div>
+                </div>
+                <div class="email-content">
+                    <div class="email-item active unread">
+                        <div class="email-sender">SafeBank Customer Service</div>
+                        <div class="email-subject">Important Security Update</div>
+                        <div class="email-preview">Please review your recent transactions...</div>
+                    </div>
+                    <div class="email-body">
+                        <div><strong>From:</strong> customerservice@safebank.com</div>
+                        <div><strong>Subject:</strong> Important Security Update</div>
+                        <div><strong>Date:</strong> April 1, 2025 9:30 AM</div>
+                        <hr>
+                        <p>Dear Valued Customer,</p>
+                        <p>We have noticed some unusual activity in your account. Please review your recent transactions by clicking the link below:</p>
+                        <p><a href="#" class="email-button" id="malicious-link">Check Recent Transactions</a></p>
+                        <p>If you notice any unauthorized transactions, please contact our customer service immediately.</p>
+                        <p>Thank you for banking with SafeBank, where your security is our priority.</p>
+                        <p>Best regards,<br>SafeBank Security Team</p>
+                        <p style="color: #999; font-size: 0.8em;">
+                            Note: Hovering over the link would show the actual URL:<br>
+                            <span class="malicious-url" style="color: #cc0000;">https://safebank.com/search.php?query=&lt;script&gt;doEvil()&lt;/script&gt;</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="safebank">
+            <div class="safebank-site">
+                <div class="safebank-header">
+                    <div class="safebank-logo">SafeBank</div>
+                </div>
+                <div class="safebank-search">
+                    <input type="text" id="search-box" value="<script>doEvil()</script>" readonly>
+                    <button id="search-button">Search</button>
+                </div>
+                <div class="safebank-content">
+                    <div id="search-results" style="color: #333;">
+                        Your query <span id="xss-injection" class="blink">&lt;script&gt;doEvil()&lt;/script&gt;</span> returned 0 results.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="explanation">
+            <h2>Reflected XSS Attack Explanation</h2>
+            <p>This demonstration shows a classic reflected XSS attack:</p>
+            <ol>
+                <li><strong>Attacker crafts malicious link</strong> - The attacker creates a URL with JavaScript code in the query parameter</li>
+                <li><strong>Phishing email delivery</strong> - The attacker sends an email with this link to potential victims</li>
+                <li><strong>User clicks the link</strong> - When the victim clicks on the link, they are taken to a legitimate website (SafeBank)</li>
+                <li><strong>Server reflects the attack</strong> - The server takes the query parameter and reflects it back in the response without proper sanitization</li>
+                <li><strong>Browser executes malicious code</strong> - The victim's browser renders the page and executes the injected JavaScript code</li>
+            </ol>
+            
+            <h3>Why this is dangerous:</h3>
+            <ul>
+                <li>The malicious code runs in the context of the legitimate website (with the same origin)</li>
+                <li>The code can access cookies, session tokens, or other sensitive information</li>
+                <li>The attack happens client-side, making it difficult to detect at the server level</li>
+                <li>The code can manipulate the DOM, redirect users, or steal information</li>
+            </ul>
+            
+            <h3>Prevention techniques:</h3>
+            <ul>
+                <li><strong>Input validation</strong> - Validate all user inputs on the server side</li>
+                <li><strong>Output encoding</strong> - Encode/escape special characters when reflecting user input</li>
+                <li><strong>Content Security Policy (CSP)</strong> - Implement strict CSP headers</li>
+                <li><strong>X-XSS-Protection header</strong> - Enable browser's built-in XSS filters</li>
+                <li><strong>HttpOnly cookies</strong> - Prevent JavaScript from accessing cookies</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="alert-overlay" id="alert-dialog">
+        <div class="alert-box">
+            <div class="alert-header">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjNDI4NUY0Ij48cGF0aCBkPSJNMjQgNGMyLjYgMCA1LjEuNSA3LjUgMS41IDIuNC45IDQuNSAyLjMgNi4zIDQuMXMzLjIgMy45IDQuMiA2LjNjMSAyLjQgMS41IDQuOSAxLjUgNy41cy0uNSA1LjEtMS41IDcuNWMtLjkgMi40LTIuMyA0LjUtNC4xIDYuM3MtMy45IDMuMi02LjMgNC4yYy0yLjQgMS00LjkgMS41LTcuNSAxLjVzLTUuMS0uNS03LjUtMS41Yy0yLjQtLjktNC41LTIuMy02LjMtNC4xcy0zLjItMy45LTQuMi02LjNjLTEtMi40LTEuNS00LjktMS41LTcuNXMuNS01LjEgMS41LTcuNWMuOS0yLjQgMi4zLTQuNSA0LjEtNi4zczMuOS0zLjIgNi4zLTQuMmMyLjQtMSA0LjktMS41IDcuNS0xLjV6Ii8+PC9zdmc+" class="alert-icon">
+                <div class="alert-title">The page at safebank.com says:</div>
+            </div>
+            <div class="alert-message">doEvil!</div>
+            <div class="alert-buttons">
+                <button class="alert-button" id="alert-ok">OK</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="step-indicator" id="step-indicator">Step 1: Email Phishing</div>
+    
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabId = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Demo sequence
+        let currentStep = 1;
+        const stepIndicator = document.getElementById('step-indicator');
+        
+        function showStep(step) {
+            currentStep = step;
+            switch(step) {
+                case 1:
+                    stepIndicator.textContent = "Step 1: Email Phishing";
+                    document.querySelectorAll('.tab')[0].click();
+                    stepIndicator.style.display = 'block';
+                    setTimeout(() => { stepIndicator.style.display = 'none'; }, 3000);
+                    break;
+                case 2:
+                    stepIndicator.textContent = "Step 2: Malicious Link Clicked";
+                    document.querySelectorAll('.tab')[1].click();
+                    stepIndicator.style.display = 'block';
+                    setTimeout(() => { stepIndicator.style.display = 'none'; }, 3000);
+                    setTimeout(() => { showStep(3); }, 2000);
+                    break;
+                case 3:
+                    stepIndicator.textContent = "Step 3: XSS Payload Reflected";
+                    stepIndicator.style.display = 'block';
+                    setTimeout(() => { stepIndicator.style.display = 'none'; }, 3000);
+                    setTimeout(() => { showStep(4); }, 2000);
+                    break;
+                case 4:
+                    stepIndicator.textContent = "Step 4: JavaScript Execution";
+                    stepIndicator.style.display = 'block';
+                    setTimeout(() => { stepIndicator.style.display = 'none'; }, 3000);
+                    document.getElementById('alert-dialog').style.display = 'flex';
+                    break;
+            }
+        }
+        
+        // Start the demo
+        showStep(1);
+        
+        // Malicious link click
+        document.getElementById('malicious-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            showStep(2);
+        });
+        
+        // Alert dialog close
+        document.getElementById('alert-ok').addEventListener('click', function() {
+            document.getElementById('alert-dialog').style.display = 'none';
+        });
+        
+        // Search button function
+        document.getElementById('search-button').addEventListener('click', function() {
+            showStep(3);
+        });
+        
+        // Simulated XSS function
+        function doEvil() {
+            // This function is called from the alert dialog display
+            // In a real attack, this could steal cookies, redirect users, etc.
+            console.log("XSS payload executed!");
+        }
+    </script>
+</body>
+</html>
