@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Inbox - Security Alert</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+    .email-client {
+      max-width: 800px;
+      margin: 20px auto;
+      background-color: white;
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    .email-header {
+      background-color: #0078d4;
+      color: white;
+      padding: 15px;
+      border-bottom: 1px solid #ddd;
+    }
+    .email-toolbar {
+      background-color: #f8f8f8;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .email-content {
+      padding: 20px;
+    }
+    .email-message {
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+    .message-header {
+      background-color: #f8f8f8;
+      padding: 10px 15px;
+      border-bottom: 1px solid #ddd;
+    }
+    .message-body {
+      padding: 15px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 6px 12px;
+      margin-right: 5px;
+      background-color: #f0f0f0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #e0e0e0;
+    }
+    .email-link {
+      color: #0078d4;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+    }
+    .field {
+      color: #666;
+      width: 60px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-client">
+    <div class="email-header">
+      <h2>Email Inbox</h2>
+    </div>
+    <div class="email-toolbar">
+      <span class="btn">Reply</span>
+      <span class="btn">Forward</span>
+      <span class="btn">Delete</span>
+      <span class="btn">Archive</span>
+    </div>
+    <div class="email-content">
+      <h3>Inbox (1 unread)</h3>
+      <div class="email-message">
+        <div class="message-header">
+          <table>
+            <tr>
+              <td class="field">From:</td>
+              <td>SafeBank Security Team &lt;security@safebank.com&gt;</td>
+            </tr>
+            <tr>
+              <td class="field">To:</td>
+              <td>customer@example.com</td>
+            </tr>
+            <tr>
+              <td class="field">Subject:</td>
+              <td>Important: Action Required on Your Account</td>
+            </tr>
+            <tr>
+              <td class="field">Date:</td>
+              <td>April 1, 2025, 09:45 AM</td>
+            </tr>
+          </table>
+        </div>
+        <div class="message-body">
+          <p>Dear Valued Customer,</p>
+          <p>
+            Our system has detected unusual activity on your account. To ensure your account remains secure,
+            please verify your information by clicking the link below:
+          </p>
+          <p>
+            <!-- The properly URL-encoded fake link redirecting to xss-demo.html with a malicious "name" parameter -->
+            <a href="xss-demo.html?name=%3Cscript%3EdoEvil()%3C%2Fscript%3E" class="email-link">
+              https://safebank.com/welcome.php?name=&lt;script&gt;doEvil()&lt;/script&gt;
+            </a>
+          </p>
+          <p>If you did not initiate any recent changes to your account, please contact our customer service department immediately.</p>
+          <p>Thank you for your cooperation.</p>
+          <p>
+            Best regards,<br />
+            SafeBank Security Team
+          </p>
+          <hr />
+          <p style="color: #666; font-size: 12px;">
+            This email contains confidential information and is intended only for the individual named.
+            If you are not the named addressee, you should not disseminate, distribute or copy this email.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
