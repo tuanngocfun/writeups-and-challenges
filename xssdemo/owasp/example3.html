@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>XSS Lab - Example 3 (Attribute Injection)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .nav { margin-bottom: 20px; }
+    .nav a { margin-right: 10px; }
+    .output { border: 1px solid #ddd; padding: 10px; margin: 10px 0; background-color: #f9f9f9; }
+    .code { background-color: #eee; padding: 10px; font-family: monospace; }
+    .hint { color: #666; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>OWASP XSS Lab - Example 3 (Attribute Injection)</h1>
+  <div class="nav">
+    <a href="example1.html">Example 1</a>
+    <a href="example2.html">Example 2</a>
+    <a href="example3.html">Example 3</a>
+    <a href="example4.html">Example 4</a>
+    <a href="example5.html">Example 5</a>
+    <a href="example6.html">Example 6</a>
+    <a href="example7.html">Example 7</a>
+  </div>
+  
+  <p>This example places user input directly into an HTML attribute.</p>
+  <div class="code">
+    &lt;input type="text" value="USER_INPUT" id="focus-field"&gt;
+  </div>
+  
+  <form method="GET" action="">
+    <label>Default value: </label>
+    <input type="text" name="input" id="user-input" size="50" placeholder="Enter payload here">
+    <input type="submit" value="Submit">
+  </form>
+  
+  <div class="output" id="output-container">
+    <!-- Vulnerable injection: the unsanitized payload will be inserted here -->
+    <input type="text" id="focus-field" value="">
+  </div>
+  
+  <div class="hint">
+    Try injecting: <code>" onmouseover="alert('XSS-3')" x="</code>
+  </div>
+  
+  <script>
+    // Read the 'input' parameter from the URL
+    const params = new URLSearchParams(window.location.search);
+    const userInput = params.get('input') || "";
+    if(userInput) {
+      // Pre-fill the form field
+      document.getElementById('user-input').value = userInput;
+      // Vulnerable injection: directly write the unsanitized input into the attribute of an input element
+      document.getElementById('output-container').innerHTML =
+        '<input type="text" id="focus-field" value="' + userInput + '">';
+      
+      // Optionally simulate the mouseover event so the alert is triggered immediately:
+      const field = document.getElementById('focus-field');
+      if (field) {
+        const event = new Event('mouseover');
+        field.dispatchEvent(event);
+      }
+    }
+  </script>
+</body>
+</html>

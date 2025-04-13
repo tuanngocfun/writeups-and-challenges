@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reflected XSS Attack Demonstration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #000;
+            color: #0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .step {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 20px;
+        }
+        h1, h2 {
+            color: #0f0;
+        }
+        .code {
+            background-color: #111;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+        .url {
+            color: #0080ff;
+            word-break: break-all;
+        }
+        .vulnerable-code {
+            color: #ff4040;
+        }
+        .attack-flow {
+            display: flex;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        .attack-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .step-number {
+            background-color: #0f0;
+            color: #000;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .step-description {
+            flex: 1;
+        }
+        .alert-box {
+            background-color: #fff;
+            color: #000;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 15px;
+            width: 300px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            margin: 20px auto;
+            position: relative;
+        }
+        .alert-icon {
+            width: 40px;
+            height: 40px;
+            float: left;
+            margin-right: 10px;
+        }
+        .alert-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .alert-message {
+            margin-bottom: 15px;
+        }
+        .alert-button {
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            padding: 5px 20px;
+            border-radius: 3px;
+            float: right;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reflected XSS Attack Demonstration</h1>
+        
+        <div class="step">
+            <h2>The Vulnerability</h2>
+            <p>SafeBank.com has a transaction search interface at <span class="url">search.php</span> that is vulnerable to reflected XSS.</p>
+            <p>The search.php accepts a query parameter and displays it without proper sanitization:</p>
+            <div class="code vulnerable-code">
+                &lt;?php echo "Your query " . $_GET['query'] . " returned " . $num . " results."; ?&gt;
+            </div>
+        </div>
+        
+        <div class="step">
+            <h2>Attack Vector</h2>
+            <p>An attacker can craft a malicious URL with JavaScript code in the query parameter:</p>
+            <div class="code url">
+                safebank.com/search.php?query=&lt;script&gt;doEvil()&lt;/script&gt;
+            </div>
+        </div>
+        
+        <div class="step">
+            <h2>Attack Flow</h2>
+            <div class="attack-flow">
+                <div class="attack-step">
+                    <div class="step-number">1</div>
+                    <div class="step-description">Attacker sends email with malicious link to victim</div>
+                </div>
+                
+                <div class="attack-step">
+                    <div class="step-number">2</div>
+                    <div class="step-description">Victim clicks on link with malicious parameters</div>
+                </div>
+                
+                <div class="attack-step">
+                    <div class="step-number">3</div>
+                    <div class="step-description">Server inserts malicious parameters into HTML</div>
+                </div>
+                
+                <div class="attack-step">
+                    <div class="step-number">4</div>
+                    <div class="step-description">HTML with injected attack code is sent to victim's browser</div>
+                </div>
+                
+                <div class="attack-step">
+                    <div class="step-number">5</div>
+                    <div class="step-description">Browser executes the embedded malicious script</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <h2>Demonstration: Browser Alert</h2>
+            <p>When the victim visits the crafted URL, their browser will execute the injected script:</p>
+            
+            <div class="alert-box">
+                <div class="alert-title">The page at safebank.com says:</div>
+                <div class="alert-message">doEvil!</div>
+                <button class="alert-button">OK</button>
+            </div>
+        </div>
+        
+        <div class="step">
+            <h2>Why This Is "Reflected" XSS</h2>
+            <p>This is called "reflected" XSS because the attack payload is reflected back to the user in the server's response, rather than being stored on the server.</p>
+            <p>The query is never stored on the server, making it harder to detect.</p>
+        </div>
+        
+        <div class="step">
+            <h2>Types of XSS Attacks</h2>
+            <ul>
+                <li><strong>Type 2: Persistent or Stored</strong> - The attack vector is stored at the server</li>
+                <li><strong>Type 1: Reflected</strong> - The attack value is 'reflected' back by the server</li>
+                <li><strong>Type 0: DOM Based</strong> - The vulnerability is in the client-side code</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

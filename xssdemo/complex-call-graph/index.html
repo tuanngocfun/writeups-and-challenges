@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Complex XSS Flow Demo</title>
+    <script src="utils.js"></script>
+    <script>
+        // Entry point: starts the complex flow
+        window.onload = function () {
+            let input = window.location.href;
+            let cleaned = sanitizeURL(input); // step 1
+            passToIntermediate(cleaned);      // step 2
+        };
+    </script>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            margin: 40px;
+            max-width: 800px;
+        }
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        pre {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-left: 4px solid #ccc;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚨 Complex XSS Flow Demo</h1>
+
+    <p>This demo shows how XSS can still occur even when:</p>
+    <ul>
+        <li>Data goes through <strong>multiple functions</strong></li>
+        <li>Crosses <strong>file contexts</strong></li>
+        <li>Uses <strong>non-linear control flow</strong></li>
+    </ul>
+
+    <h2>📍 Try this:</h2>
+    <p>Append this to your URL bar:</p>
+    <pre>?q=&lt;script&gt;alert('XSS')&lt;/script&gt;</pre>
+
+    <p>If that doesn't work (browser blocks it), try:</p>
+    <pre>?q=&lt;img src=x onerror=alert(1)&gt;</pre>
+
+    <h2>🔍 Why does this happen?</h2>
+    <ul>
+        <li><code>&lt;script&gt;</code> may be blocked by your browser’s XSS filter</li>
+        <li><code>&lt;img onerror&gt;</code> bypasses that filter and still executes JS</li>
+    </ul>
+
+    <h2>💥 Common XSS Payloads:</h2>
+    <ul>
+        <li><code>&lt;img src=x onerror=alert(1)&gt;</code></li>
+        <li><code>&lt;svg onload=alert(1)&gt;</code></li>
+        <li><code>&lt;iframe src="javascript:alert(1)"&gt;&lt;/iframe&gt;</code></li>
+        <li><code>&lt;a href="javascript:alert(1)"&gt;Click&lt;/a&gt;</code></li>
+    </ul>
+
+    <h2>🧠 Learnings:</h2>
+    <ul>
+        <li><strong>Sink</strong>: a dangerous place like <code>innerHTML</code> or <code>eval()</code></li>
+        <li><strong>Tainted input</strong>: anything from <code>location.href</code>, form inputs, cookies...</li>
+        <li><strong>Browser protection</strong>: not perfect — some payloads sneak through</li>
+    </ul>
+
+    <h2>🧪 Bonus idea:</h2>
+    <p>Try writing your own payload! Anything passed in <code>?q=</code> will be rendered inside the page.</p>
+
+    <hr>
+    <p><em>Created for XSS flow analysis demo – safe for local testing only</em></p>
+</body>
+</html>

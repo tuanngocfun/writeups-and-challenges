@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XSS Vulnerability Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { display: flex; gap: 20px; }
+        .panel { flex: 1; border: 1px solid #ccc; padding: 15px; border-radius: 5px; }
+        .dangerous { border-color: #ff6b6b; }
+        .safe { border-color: #51cf66; }
+        h2 { margin-top: 0; }
+        .dangerous h2 { color: #c92a2a; }
+        .safe h2 { color: #2b8a3e; }
+        input { width: 100%; padding: 8px; margin-bottom: 10px; }
+        button { padding: 8px 15px; cursor: pointer; }
+        .log { background: #f1f3f5; padding: 10px; margin-top: 10px; height: 200px; overflow-y: auto; }
+        .log-entry { margin: 5px 0; font-family: monospace; }
+        .error { color: #c92a2a; }
+        .highlight { background-color: #fff3bf; }
+    </style>
+</head>
+<body>
+    <h1>XSS Vulnerability Demo</h1>
+    
+    <div class="container">
+        <div class="panel dangerous">
+            <h2>Dangerous Code (using eval)</h2>
+            <div>
+                <input type="text" id="dangerousInput" placeholder="Try: value' + alert('XSS attack!') + '" value="test">
+                <button onclick="processUnsafe()">Process Input</button>
+            </div>
+            <div class="log" id="dangerousLog"></div>
+        </div>
+        
+        <div class="panel safe">
+            <h2>Safe Code (direct assignment)</h2>
+            <div>
+                <input type="text" id="safeInput" placeholder="Try the same input here" value="test">
+                <button onclick="processSafe()">Process Input</button>
+            </div>
+            <div class="log" id="safeLog"></div>
+        </div>
+    </div>
+    
+    <h2>URL Parameter Parsing Demo</h2>
+    <div>
+        <button onclick="parseUnsafeURL()">Simulate Unsafe URL Parameter Parsing</button>
+        <button onclick="parseSafeURL()">Simulate Safe URL Parameter Parsing</button>
+    </div>
+    <div class="log" id="urlParsingLog"></div>
+    
+    <script>
+        // Function to add log entries
+        function logToPanel(panelId, message, isError = false, highlight = false) {
+            const log = document.getElementById(panelId);
+            const entry = document.createElement('div');
+            entry.className = 'log-entry' + (isError ? ' error' : '') + (highlight ? ' highlight' : '');
+            entry.textContent = message;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+            
+            // Also log to console to simulate server logs
+            console.log(`[${panelId}] ${message}`);
+        }
+        
+        // Unsafe processing with eval (vulnerable to XSS)
+        function processUnsafe() {
+            try {
+                const userInput = document.getElementById('dangerousInput').value;
+                logToPanel('dangerousLog', `Input received: ${userInput}`);
+                
+                // THIS IS THE VULNERABLE PART - DO NOT USE IN PRODUCTION
+                const data = {};
+                const evalString = `data['value'] = '${userInput}';`;
+                logToPanel('dangerousLog', `Executing: ${evalString}`, false, true);
+                
+                eval(evalString);
+                
+                logToPanel('dangerousLog', `Result: data.value = ${data.value}`);
+                logToPanel('dangerousLog', `END OF PROCESSING`, false);
+            } catch (error) {
+                logToPanel('dangerousLog', `Error: ${error.message}`, true);
+                logToPanel('dangerousLog', `END OF PROCESSING WITH ERROR`, true);
+            }
+        }
+        
+        // Safe processing with direct assignment
+        function processSafe() {
+            const userInput = document.getElementById('safeInput').value;
+            logToPanel('safeLog', `Input received: ${userInput}`);
+            
+            // Safe approach - direct assignment
+            const data = {};
+            logToPanel('safeLog', `Executing: data['value'] = userInput;`, false, true);
+            data['value'] = userInput;
+            
+            logToPanel('safeLog', `Result: data.value = ${data.value}`);
+            logToPanel('safeLog', `END OF PROCESSING`, false);
+        }
+        
+        // Simulate parsing URL parameters unsafely
+        function parseUnsafeURL() {
+            logToPanel('urlParsingLog', `------ SIMULATING UNSAFE URL PARSING ------`);
+            
+            // Simulate a URL with malicious parameter
+            const simulatedURL = "https://example.com/page?param=normal&data=malicious'+alert('URL%20XSS!')+'"
+            logToPanel('urlParsingLog', `URL: ${simulatedURL}`);
+            
+            try {
+                // Similar to the code in your slide
+                if (simulatedURL.indexOf('?') >= 0) {
+                    logToPanel('urlParsingLog', `Found query string, extracting parameters...`);
+                    const qs = simulatedURL.slice(simulatedURL.indexOf('?') + 1).split('&');
+                    
+                    for (var i = 0; i < qs.length; i++) {
+                        var t_p = qs[i].split('=');
+                        logToPanel('urlParsingLog', `Processing parameter: ${t_p[0]}=${t_p[1]}`);
+                        
+                        if (t_p.length == 2) {
+                            // DANGEROUS: using eval with user input
+                            const evalCode = 'data.' + t_p[0] + '=\'' + t_p[1] + '\';';
+                            logToPanel('urlParsingLog', `EXECUTING: ${evalCode}`, false, true);
+                            
+                            const data = {};
+                            eval(evalCode);
+                            
+                            logToPanel('urlParsingLog', `Parameter set: data.${t_p[0]} = ${data[t_p[0]]}`);
+                        }
+                    }
+                }
+                logToPanel('urlParsingLog', `END OF URL PROCESSING`);
+            } catch (error) {
+                logToPanel('urlParsingLog', `Error: ${error.message}`, true);
+                logToPanel('urlParsingLog', `END OF URL PROCESSING WITH ERROR`, true);
+            }
+        }
+        
+        // Simulate parsing URL parameters safely
+        function parseSafeURL() {
+            logToPanel('urlParsingLog', `------ SIMULATING SAFE URL PARSING ------`);
+            
+            // Same URL as in the unsafe example
+            const simulatedURL = "https://example.com/page?param=normal&data=malicious'+alert('URL%20XSS!')+'"
+            logToPanel('urlParsingLog', `URL: ${simulatedURL}`);
+            
+            // Similar structure but using safe assignment
+            if (simulatedURL.indexOf('?') >= 0) {
+                logToPanel('urlParsingLog', `Found query string, extracting parameters...`);
+                const qs = simulatedURL.slice(simulatedURL.indexOf('?') + 1).split('&');
+                
+                const data = {};
+                for (var i = 0; i < qs.length; i++) {
+                    var t_p = qs[i].split('=');
+                    logToPanel('urlParsingLog', `Processing parameter: ${t_p[0]}=${t_p[1]}`);
+                    
+                    if (t_p.length == 2) {
+                        // SAFE: direct assignment
+                        logToPanel('urlParsingLog', `EXECUTING: data[t_p[0]] = t_p[1];`, false, true);
+                        data[t_p[0]] = t_p[1];
+                        
+                        logToPanel('urlParsingLog', `Parameter set: data.${t_p[0]} = ${data[t_p[0]]}`);
+                    }
+                }
+            }
+            logToPanel('urlParsingLog', `END OF URL PROCESSING`);
+        }
+    </script>
+</body>
+</html>

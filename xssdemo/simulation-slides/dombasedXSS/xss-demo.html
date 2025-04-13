@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeBank Demo - Simulated XSS Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .demo-box {
+      border: 1px solid #ddd;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+    .steps {
+      margin: 20px 0;
+      padding-left: 20px;
+    }
+    .steps li {
+      margin-bottom: 10px;
+    }
+    .code-block {
+      background-color: #f4f4f4;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-family: monospace;
+    }
+    .vulnerable-code {
+      color: #d14;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SafeBank DOM-Based XSS Simulation</h1>
+      <p>Educational demonstration of client-side XSS vulnerabilities</p>
+    </header>
+
+    <section>
+      <h2>Vulnerability Explanation</h2>
+      <p>
+        DOM-Based XSS occurs when client-side JavaScript code improperly handles user input
+        (for example, URL parameters). In this demo the vulnerable code extracts the "name"
+        parameter from the URL without sanitizing it.
+      </p>
+      <div class="code-block">
+        <h3>Vulnerable Code:</h3>
+        <pre class="vulnerable-code">
+var pos = document.URL.indexOf("name=") + 5;
+document.write(document.URL.substring(pos, document.URL.length));
+        </pre>
+        <p>
+          The above code takes the entire substring after "name=" and writes it directly to the document.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Attack Demonstration</h2>
+      <div class="demo-box">
+        <h3>Simulated Attack Steps:</h3>
+        <ol class="steps">
+          <li>Attacker crafts a malicious URL with JavaScript code in the 'name' parameter</li>
+          <li>Victim receives a phishing email with a fake link</li>
+          <li>Victim clicks the link, opening the vulnerable website</li>
+          <li>The website extracts the parameter and renders it unsanitized</li>
+          <li>The attacker's script runs in the victim's browser context</li>
+        </ol>
+        <h3>Try the Simulation:</h3>
+        <p>Click one of the buttons below to see different scenarios:</p>
+        <button id="safe-demo">Demo 1: Safe URL (Joe)</button>
+        <button id="function-demo">Demo 2: Function Call (doEvil())</button>
+        <button id="script-tag-demo">Demo 3: Script Tag Injection</button>
+        <div class="result" id="result-area">
+          <!-- Results will be displayed here -->
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Vulnerable Welcome Page Simulation</h2>
+      <div id="simulation-area">
+        <!-- Simulation will be shown here -->
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Global variables
+    var xssTimeout;
+    // Flag to indicate if safe demo was loaded
+    var isSafeDemo = false;
+
+    // Define doEvil function globally
+    function doEvil() {
+      alert("doEvil!");
+    }
+
+    // Vulnerable function that extracts the "name" parameter from a URL
+    function simulateVulnerableCode(url) {
+      try {
+        const pos = url.indexOf("name=") + 5;
+        if (pos - 5 < 0) return "No name parameter found";
+        return decodeURIComponent(url.substring(pos));
+      } catch (e) {
+        return "Error in processing URL: " + e.message;
+      }
+    }
+
+    // Utility function to clear any pending XSS timeouts
+    function clearXssTimeout() {
+      if (xssTimeout) {
+        clearTimeout(xssTimeout);
+        xssTimeout = null;
+      }
+    }
+
+    // Demo: Safe URL (Joe)
+    document.getElementById("safe-demo").addEventListener("click", function() {
+      clearXssTimeout();
+      // Mark safe mode as active
+      isSafeDemo = true;
+      // Remove any query parameters from the URL for a clean safe demo view.
+      window.history.replaceState(null, "", "xss-demo.html");
+
+      const url = "http://safebank.com/welcome.php?name=Joe";
+      const extractedValue = simulateVulnerableCode(url);
+
+      document.getElementById("result-area").innerHTML = `
+        <h4>Safe URL Demo:</h4>
+        <p><strong>URL:</strong> ${url}</p>
+        <p><strong>Extracted Value:</strong> ${extractedValue}</p>
+        <p><strong>Result:</strong> The page safely displays "Hello ${extractedValue}"</p>
+      `;
+
+      document.getElementById("simulation-area").innerHTML = `
+        <div style="border: 2px solid #4CAF50; padding: 20px; margin-top: 10px;">
+          <h3>SafeBank Welcome Page</h3>
+          <p>Hello ${extractedValue}</p>
+          <p>Welcome to your account dashboard.</p>
+        </div>
+      `;
+    });
+
+    // Demo: Function Call Injection (doEvil())
+    document.getElementById("function-demo").addEventListener("click", function() {
+      clearXssTimeout();
+      // Reset safe mode flag
+      isSafeDemo = false;
+
+      const url = "http://safebank.com/welcome.php?name=doEvil()";
+      const extractedValue = simulateVulnerableCode(url);
+
+      document.getElementById("result-area").innerHTML = `
+        <h4>Function Call Injection Demo:</h4>
+        <p><strong>URL:</strong> ${url}</p>
+        <p><strong>Extracted Value:</strong> ${extractedValue}</p>
+        <p><strong>Result:</strong> The page shows the text "${extractedValue}", but no function is executed.</p>
+      `;
+
+      document.getElementById("simulation-area").innerHTML = `
+        <div style="border: 2px solid #4CAF50; padding: 20px; margin-top: 10px;">
+          <h3>SafeBank Welcome Page</h3>
+          <p>Hello ${extractedValue}</p>
+          <p>Welcome to your account dashboard.</p>
+        </div>
+      `;
+    });
+
+    // Demo: Script Tag Injection
+    document.getElementById("script-tag-demo").addEventListener("click", function() {
+      clearXssTimeout();
+      // Use safe parameter if safe mode is active; otherwise use malicious payload.
+      const url = isSafeDemo 
+          ? "http://safebank.com/welcome.php?name=Joe" 
+          : "http://safebank.com/welcome.php?name=%3Cscript%3EdoEvil()%3C%2Fscript%3E";
+      const extractedValue = simulateVulnerableCode(url);
+
+      document.getElementById("result-area").innerHTML = `
+        <h4>Script Tag Injection Demo:</h4>
+        <p><strong>URL:</strong> ${url}</p>
+        <p><strong>Extracted Value:</strong> ${extractedValue}</p>
+        <p><strong>Result:</strong> ${isSafeDemo
+          ? "Safe mode active: no XSS alert executed."
+          : "The malicious script tag is injected and executed."}</p>
+      `;
+
+      document.getElementById("simulation-area").innerHTML = `
+        <div style="border: 2px solid #4CAF50; padding: 20px; margin-top: 10px;">
+          <h3>SafeBank Welcome Page</h3>
+          <p>Hello ${extractedValue}</p>
+          <p>Welcome to your account dashboard.</p>
+        </div>
+      `;
+
+      // Only schedule execution of doEvil if safe mode is not active.
+      if (!isSafeDemo) {
+        xssTimeout = setTimeout(function() {
+          doEvil();
+        }, 1000);
+      }
+    });
+
+    /* 
+      OPTIONAL: Automatic simulation on page load.
+      Uncomment the block below if you want the page to immediately simulate a malicious injection 
+      when loaded with a URL parameter (e.g. from a phishing email link). Note that this may interfere 
+      with the safe-demo if the page is loaded with a malicious query string.
+    */
+    /*
+    window.addEventListener("load", function() {
+      const currentUrl = window.location.href;
+      if (currentUrl.indexOf("name=") !== -1) {
+        const extractedValue = simulateVulnerableCode(currentUrl);
+        document.getElementById("result-area").innerHTML = `
+          <h4>Automatic Script Tag Injection Demo:</h4>
+          <p><strong>URL:</strong> ${currentUrl}</p>
+          <p><strong>Extracted Value:</strong> ${extractedValue}</p>
+          <p><strong>Result:</strong> The malicious script tag is injected and executed automatically.</p>
+        `;
+        document.getElementById("simulation-area").innerHTML = `
+          <div style="border: 2px solid #4CAF50; padding: 20px; margin-top: 10px;">
+            <h3>SafeBank Welcome Page</h3>
+            <p>Hello ${extractedValue}</p>
+            <p>Welcome to your account dashboard.</p>
+          </div>
+        `;
+        if (extractedValue.includes('<script>')) {
+          xssTimeout = setTimeout(function() {
+            doEvil();
+          }, 1000);
+        }
+      }
+    });
+    */
+  </script>
+</body>
+</html>
