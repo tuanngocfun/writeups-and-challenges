@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viola Bird - Interactive Music Experience</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            font-family: Arial, sans-serif;
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #canvas-container {
+            flex-grow: 1;
+            position: relative;
+        }
+        
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        #controls {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        button {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        
+        #start-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .bird {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: white;
+            transform-origin: center;
+            transform: translate(-50%, -50%);
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bird-inner {
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        #instructions {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            transition: opacity 1s;
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.5); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        #logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .instrument-btn.active {
+            background: #2196F3;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <div id="logo">Viola Bird</div>
+        <div>
+            <button id="piano-btn" class="instrument-btn active">Piano</button>
+            <button id="marimba-btn" class="instrument-btn">Marimba</button>
+            <button id="synth-btn" class="instrument-btn">Synth</button>
+            <button id="start-btn">Start Audio</button>
+        </div>
+    </div>
+    
+    <div id="canvas-container">
+        <canvas id="bg-canvas"></canvas>
+        <div id="instructions">Click or move your cursor to create music</div>
+    </div>
+
+    <script>
+        // Constants
+        const BIRD_COUNT = 7;
+        const COLORS = [
+            '#FF5252', // Red
+            '#FF4081', // Pink
+            '#E040FB', // Purple
+            '#7C4DFF', // Deep Purple
+            '#536DFE', // Indigo
+            '#448AFF', // Blue
+            '#40C4FF', // Light Blue
+            '#18FFFF', // Cyan
+            '#64FFDA', // Teal
+            '#69F0AE', // Green
+            '#B2FF59', // Light Green
+            '#EEFF41', // Lime
+            '#FFFF00', // Yellow
+            '#FFD740', // Amber
+            '#FFAB40', // Orange
+            '#FF6E40'  // Deep Orange
+        ];
+        
+        // DOM Elements
+        const canvasContainer = document.getElementById('canvas-container');
+        const bgCanvas = document.getElementById('bg-canvas');
+        const ctx = bgCanvas.getContext('2d');
+        const startBtn = document.getElementById('start-btn');
+        const instructions = document.getElementById('instructions');
+        const pianoBtn = document.getElementById('piano-btn');
+        const marimbaBtn = document.getElementById('marimba-btn');
+        const synthBtn = document.getElementById('synth-btn');
+        
+        // Audio setup
+        let currentInstrument = 'piano';
+        let isAudioStarted = false;
+        let synth;
+        let reverb;
+        
+        // Birds and notes
+        const birds = [];
+        // Pentatonic scale for pleasant sounds
+        const notes = [
+            'C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5'
+        ];
+        
+        // Canvas dimensions
+        let canvasWidth, canvasHeight;
+        
+        // Animation variables
+        let animationFrameId;
+        let ripples = [];
+        
+        // Initialize the application
+        function init() {
+            // Set canvas dimensions
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Initialize audio
+            initAudio();
+            
+            // Create birds
+            createBirds();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Start animation loop
+            animate();
+        }
+        
+        function resizeCanvas() {
+            canvasWidth = canvasContainer.clientWidth;
+            canvasHeight = canvasContainer.clientHeight;
+            
+            bgCanvas.width = canvasWidth;
+            bgCanvas.height = canvasHeight;
+            
+            // Reposition birds if they exist
+            if (birds.length > 0) {
+                repositionBirds();
+            }
+        }
+        
+        function initAudio() {
+            reverb = new Tone.Reverb({
+                decay: 5,
+                wet: 0.5
+            }).toDestination();
+            
+            // Start with piano
+            createInstrument('piano');
+        }
+        
+        function createInstrument(type) {
+            if (synth) {
+                synth.dispose();
+            }
+            
+            switch(type) {
+                case 'piano':
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: {
+                            type: 'triangle',
+                        },
+                        envelope: {
+                            attack: 0.02,
+                            decay: 0.1,
+                            sustain: 0.3,
+                            release: 1
+                        }
+                    }).connect(reverb);
+                    break;
+                case 'marimba':
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: {
+                            type: 'sine',
+                        },
+                        envelope: {
+                            attack: 0.01,
+                            decay: 0.5,
+                            sustain: 0.1,
+                            release: 0.4
+                        }
+                    }).connect(reverb);
+                    break;
+                case 'synth':
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: {
+                            type: 'sawtooth',
+                        },
+                        envelope: {
+                            attack: 0.05,
+                            decay: 0.3,
+                            sustain: 0.4,
+                            release: 1
+                        }
+                    }).connect(reverb);
+                    break;
+                default:
+                    synth = new Tone.Synth().connect(reverb);
+            }
+            
+            currentInstrument = type;
+        }
+        
+        function createBirds() {
+            for (let i = 0; i < BIRD_COUNT; i++) {
+                createBird(i);
+            }
+            repositionBirds();
+        }
+        
+        function createBird(index) {
+            const birdElement = document.createElement('div');
+            birdElement.className = 'bird';
+            birdElement.innerHTML = '<div class="bird-inner"></div>';
+            birdElement.dataset.note = notes[index % notes.length];
+            birdElement.style.background = COLORS[index % COLORS.length];
+            
+            canvasContainer.appendChild(birdElement);
+            birds.push(birdElement);
+        }
+        
+        function repositionBirds() {
+            const radius = Math.min(canvasWidth, canvasHeight) * 0.35;
+            const centerX = canvasWidth / 2;
+            const centerY = canvasHeight / 2;
+            
+            birds.forEach((bird, index) => {
+                const angle = (index / BIRD_COUNT) * Math.PI * 2;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                bird.style.left = x + 'px';
+                bird.style.top = y + 'px';
+            });
+        }
+        
+        function setupEventListeners() {
+            startBtn.addEventListener('click', async () => {
+                if (!isAudioStarted) {
+                    try {
+                        await Tone.start();
+                        isAudioStarted = true;
+                        startBtn.textContent = 'Audio Active';
+                        instructions.style.opacity = '0';
+                        console.log("Audio initialized successfully");
+                        
+                        // Test sound
+                        synth.triggerAttackRelease("C4", "8n");
+                    } catch (error) {
+                        console.error("Error starting audio:", error);
+                        startBtn.textContent = 'Retry Audio';
+                    }
+                }
+            });
+            
+            canvasContainer.addEventListener('mousemove', handleInteraction);
+            canvasContainer.addEventListener('click', handleClick);
+            canvasContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvasContainer.addEventListener('touchstart', handleTouchStart, { passive: false });
+            
+            pianoBtn.addEventListener('click', () => switchInstrument('piano'));
+            marimbaBtn.addEventListener('click', () => switchInstrument('marimba'));
+            synthBtn.addEventListener('click', () => switchInstrument('synth'));
+        }
+        
+        function switchInstrument(type) {
+            createInstrument(type);
+            
+            // Update active button
+            [pianoBtn, marimbaBtn, synthBtn].forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(`${type}-btn`).classList.add('active');
+        }
+        
+        function handleInteraction(event) {
+            if (!isAudioStarted) return;
+            
+            const mouseX = event.clientX;
+            const mouseY = event.clientY - controls.clientHeight;
+            
+            checkBirdCollision(mouseX, mouseY);
+        }
+        
+        function handleClick(event) {
+            if (!isAudioStarted) {
+                startBtn.click();
+                return;
+            }
+            
+            const mouseX = event.clientX;
+            const mouseY = event.clientY - controls.clientHeight;
+            
+            // Create ripple
+            createRipple(mouseX, mouseY);
+            
+            // Play closest bird
+            const closestBird = findClosestBird(mouseX, mouseY);
+            if (closestBird) {
+                playBird(closestBird);
+            }
+        }
+        
+        function handleTouchMove(event) {
+            event.preventDefault();
+            if (!isAudioStarted) return;
+            
+            const touch = event.touches[0];
+            const touchX = touch.clientX;
+            const touchY = touch.clientY - controls.clientHeight;
+            
+            checkBirdCollision(touchX, touchY);
+        }
+        
+        function handleTouchStart(event) {
+            event.preventDefault();
+            
+            if (!isAudioStarted) {
+                startBtn.click();
+                return;
+            }
+            
+            const touch = event.touches[0];
+            const touchX = touch.clientX;
+            const touchY = touch.clientY - controls.clientHeight;
+            
+            // Create ripple
+            createRipple(touchX, touchY);
+            
+            // Play closest bird
+            const closestBird = findClosestBird(touchX, touchY);
+            if (closestBird) {
+                playBird(closestBird);
+            }
+        }
+        
+        function checkBirdCollision(x, y) {
+            birds.forEach(bird => {
+                const birdRect = bird.getBoundingClientRect();
+                const birdX = birdRect.left + birdRect.width / 2;
+                const birdY = birdRect.top + birdRect.height / 2 - controls.clientHeight;
+                const distance = Math.sqrt(Math.pow(x - birdX, 2) + Math.pow(y - birdY, 2));
+                
+                // If close enough to the bird, play it
+                if (distance < 40) {
+                    playBird(bird);
+                }
+            });
+        }
+        
+        function findClosestBird(x, y) {
+            let closestBird = null;
+            let closestDistance = Infinity;
+            
+            birds.forEach(bird => {
+                const birdRect = bird.getBoundingClientRect();
+                const birdX = birdRect.left + birdRect.width / 2;
+                const birdY = birdRect.top + birdRect.height / 2 - controls.clientHeight;
+                const distance = Math.sqrt(Math.pow(x - birdX, 2) + Math.pow(y - birdY, 2));
+                
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestBird = bird;
+                }
+            });
+            
+            return closestBird;
+        }
+        
+        function playBird(bird) {
+            // Don't play if already pulsing
+            if (bird.classList.contains('pulse')) return;
+            
+            const note = bird.dataset.note;
+            
+            // Visual feedback
+            bird.classList.add('pulse');
+            setTimeout(() => {
+                bird.classList.remove('pulse');
+            }, 500);
+            
+            // Play sound
+            if (isAudioStarted && synth) {
+                console.log("Playing note:", note);
+                try {
+                    synth.triggerAttackRelease(note, "8n");
+                } catch (error) {
+                    console.error("Error playing note:", error);
+                }
+                
+                // Create ripple effect at bird position
+                const birdRect = bird.getBoundingClientRect();
+                const birdX = birdRect.left + birdRect.width / 2;
+                const birdY = birdRect.top + birdRect.height / 2 - controls.clientHeight;
+                
+                createRipple(birdX, birdY, bird.style.background);
+            } else {
+                console.log("Audio not started or synth not initialized");
+                if (!isAudioStarted) {
+                    startBtn.click(); // Try to start audio automatically
+                }
+            }
+        }
+        
+        function createRipple(x, y, color = 'rgba(255, 255, 255, 0.5)') {
+            ripples.push({
+                x: x,
+                y: y,
+                radius: 0,
+                maxRadius: Math.random() * 100 + 50,
+                speed: Math.random() * 3 + 2,
+                color: color,
+                alpha: 1
+            });
+        }
+        
+        function animate() {
+            animationFrameId = requestAnimationFrame(animate);
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Update and draw ripples
+            drawRipples();
+        }
+        
+        function drawRipples() {
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                const ripple = ripples[i];
+                
+                // Update ripple
+                ripple.radius += ripple.speed;
+                ripple.alpha -= 0.01;
+                
+                // Draw ripple
+                ctx.beginPath();
+                ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = ripple.color;
+                ctx.globalAlpha = ripple.alpha;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                
+                // Remove if too big or transparent
+                if (ripple.radius > ripple.maxRadius || ripple.alpha <= 0) {
+                    ripples.splice(i, 1);
+                }
+            }
+        }
+        
+        // Start the application
+        window.onload = init;
+    </script>
+</body>
+</html>
