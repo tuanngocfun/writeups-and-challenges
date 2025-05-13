@@ -224,56 +224,83 @@
         }
         
         function createInstrument(type) {
-            if (synth) {
-                synth.dispose();
-            }
+    if (synth) {
+        synth.dispose();
+    }
+    
+    switch(type) {
+        case 'piano':
+            // More realistic piano using Sampler would be best, but for PolySynth:
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: {
+                    type: 'sine', // Cleaner tone for piano
+                    partials: [1, 2, 3, 4, 5], // Add harmonics for richer sound
+                },
+                envelope: {
+                    attack: 0.005, // Quicker attack for piano
+                    decay: 1.2,    // Longer decay
+                    sustain: 0.3,  // Medium sustain
+                    release: 1.8   // Longer release for piano tail
+                }
+            }).connect(reverb);
+            break;
+        case 'marimba':
+            // Marimba has quick attack and decay with distinctive tone
+            synth = new Tone.PolySynth(Tone.FMSynth, {
+                harmonicity: 3.01, // Gives wooden character
+                modulationIndex: 5, // Controls brightness
+                oscillator: {
+                    type: 'sine',
+                },
+                envelope: {
+                    attack: 0.001,  // Very fast attack
+                    decay: 0.3,     // Quick decay
+                    sustain: 0.05,  // Very little sustain
+                    release: 0.4    // Quick release
+                },
+                modulation: {
+                    type: 'square'  // Adds characteristic timbre
+                },
+                modulationEnvelope: {
+                    attack: 0.001,
+                    decay: 0.1,
+                    sustain: 0,
+                    release: 0.2
+                }
+            }).connect(reverb);
+            break;
+        case 'synth':
+            // Rich synth sound with more character
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: {
+                    type: 'fatsawtooth', // Fuller, richer sawtooth
+                    count: 3,            // Multiple oscillators for richness
+                    spread: 20           // Slight detuning
+                },
+                envelope: {
+                    attack: 0.05,
+                    decay: 0.4,
+                    sustain: 0.5,
+                    release: 1.2
+                }
+            }).connect(reverb);
             
-            switch(type) {
-                case 'piano':
-                    synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: {
-                            type: 'triangle',
-                        },
-                        envelope: {
-                            attack: 0.02,
-                            decay: 0.1,
-                            sustain: 0.3,
-                            release: 1
-                        }
-                    }).connect(reverb);
-                    break;
-                case 'marimba':
-                    synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: {
-                            type: 'sine',
-                        },
-                        envelope: {
-                            attack: 0.01,
-                            decay: 0.5,
-                            sustain: 0.1,
-                            release: 0.4
-                        }
-                    }).connect(reverb);
-                    break;
-                case 'synth':
-                    synth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: {
-                            type: 'sawtooth',
-                        },
-                        envelope: {
-                            attack: 0.05,
-                            decay: 0.3,
-                            sustain: 0.4,
-                            release: 1
-                        }
-                    }).connect(reverb);
-                    break;
-                default:
-                    synth = new Tone.Synth().connect(reverb);
-            }
+            // Add chorus effect for more width
+            const chorus = new Tone.Chorus({
+                frequency: 1.5,
+                delayTime: 3.5,
+                depth: 0.7,
+                wet: 0.3
+            }).connect(reverb);
             
-            currentInstrument = type;
-        }
+            synth.connect(chorus);
+            break;
+        default:
+            synth = new Tone.Synth().connect(reverb);
+    }
+    
+    currentInstrument = type;
+}
         
         function createBirds() {
             for (let i = 0; i < BIRD_COUNT; i++) {
