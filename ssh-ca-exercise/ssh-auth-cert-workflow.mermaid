@@ -1,0 +1,92 @@
+graph TD
+    %% Server Setup Phase
+    A[🖥️ SERVER: Start Setup] --> B[Generate SSH CA Key Pair<br/>ssh-keygen -f /etc/ssh/ssh_user_ca -t ed25519]
+    B --> C[Configure sshd_config<br/>Add TrustedUserCAKeys]
+    C --> D[Reload SSH Service<br/>systemctl reload ssh]
+    
+    %% Client Setup Phase (Can run parallel with server setup)
+    E[💻 CLIENT: Start Setup] --> F[Generate User Key Pair<br/>ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519]
+    F --> G[Extract Public Key<br/>cat ~/.ssh/id_ed25519.pub]
+    
+    %% Synchronization Point
+    D --> H{Server CA Ready?}
+    G --> I{Client Key Ready?}
+    H --> J[📋 SYNC: Transfer Public Key<br/>Client → Server]
+    I --> J
+    
+    %% Certificate Signing Phase (Must be sequential)
+    J --> K[SERVER: Save Client Public Key<br/>cat > /tmp/student.pub]
+    K --> L[SERVER: Sign Certificate<br/>ssh-keygen -s /etc/ssh/ssh_user_ca<br/>-I 'lab-user' -n 'student' -V +1d]
+    L --> M[SERVER: Generate Certificate<br/>/tmp/student-cert.pub]
+    
+    %% Certificate Transfer Phase
+    M --> N[📋 SYNC: Transfer Certificate<br/>Server → Client]
+    N --> O[CLIENT: Install Certificate<br/>cat > ~/.ssh/id_ed25519-cert.pub]
+    O --> P[CLIENT: Set Permissions<br/>chmod 600 ~/.ssh/id_ed25519-cert.pub]
+    
+    %% Testing Phase
+    P --> Q[🔐 TEST: SSH Login with Certificate<br/>ssh -i ~/.ssh/id_ed25519 student@server]
+    Q --> R{Login Successful?}
+    
+    %% Optional Security Hardening
+    R -->|✅ Yes| S[Optional: Disable Password Auth<br/>PasswordAuthentication no]
+    S --> T[✅ COMPLETE: Certificate Auth Working]
+    
+    %% Error Handling
+    R -->|❌ No| U[🔍 TROUBLESHOOT]
+    U --> V[Check SSH logs<br/>tail -f /var/log/auth.log]
+    U --> W[Verify permissions<br/>chmod 700 ~/.ssh]
+    U --> X[Test with verbose SSH<br/>ssh -vvv]
+    V --> Y[Fix Issues]
+    W --> Y
+    X --> Y
+    Y --> Q
+    
+    %% Parallel Processes Indication
+    subgraph "Phase 1: Independent Setup (Can Run Parallel)"
+        A
+        B
+        C
+        D
+        E
+        F
+        G
+    end
+    
+    subgraph "Phase 2: Certificate Lifecycle (Must Run Sequential)"
+        J
+        K
+        L
+        M
+        N
+        O
+        P
+    end
+    
+    subgraph "Phase 3: Testing & Hardening"
+        Q
+        R
+        S
+        T
+    end
+    
+    subgraph "Error Recovery Loop"
+        U
+        V
+        W
+        X
+        Y
+    end
+    
+    %% Styling
+    classDef serverNode fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
+    classDef clientNode fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef syncNode fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef testNode fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+    classDef errorNode fill:#ffebee,stroke:#c62828,stroke-width:2px
+    
+    class A,B,C,D,K,L,M serverNode
+    class E,F,G,O,P clientNode
+    class J,N syncNode
+    class Q,R,S,T testNode
+    class U,V,W,X,Y errorNode
