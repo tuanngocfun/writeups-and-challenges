@@ -11,14 +11,14 @@ Dưới đây là một **file Markdown chi tiết** (tiếng Việt) giải th�
 ## Mục lục
 
 1. [C: `c_bof.yml`](rules/c_bof.yml)
-2. [Python: Command injection (`py_cmdinj_taint.yml`)](rules/2-python-command-injection-py_cmdinj_taintyml)
-3. [Python: Path traversal (file write) (`py_path_traversal.yml`)](rules/3-python-path-traversal-file-write-py_path_traversalyml)
-4. [Python: Insecure pickle (`py_pickle.yml`)](rules/4-python-insecure-pickle-py_pickleyml)
-5. [Python: Hardcoded secrets (`py_secrets.yml`)](rules/5-python-hardcoded-secrets-py_secretsyml)
-6. [Python: SQL injection (`py_sql_injection.yml`)](rules/6-python-sql-injection-py_sql_injectionyml)
-7. [Python: Weak randomness (`py_weak_random.yml`)](rules/7-python-weak-randomness-py_weak_randomyml)
-8. [Python: Unsafe YAML load (`py_yaml_unsafe.yml`)](rules/8-python-unsafe-yaml-load-py_yaml_unsafeyml)
-9. [Tổng kết & kiểm thử Semgrep](rules/9-tổng-kết--kiểm-thử-semgrep)
+2. [Python: Command injection (`py_cmdinj_taint.yml`)](rules/py_cmdinj_taint.yml)
+3. [Python: Path traversal (file write) (`py_path_traversal.yml`)](rules/py_path_traversal.yml)
+4. [Python: Insecure pickle (`py_pickle.yml`)](rules/py_pickle.yml)
+5. [Python: Hardcoded secrets (`py_secrets.yml`)](rules/py_secrets.yml)
+6. [Python: SQL injection (`py_sql_injection.yml`)](rules/py_sql_injection.yml)
+7. [Python: Weak randomness (`py_weak_random.yml`)](rules/py_weak_random.yml)
+8. [Python: Unsafe YAML load (`py_yaml_unsafe.yml`)](rules/py_yaml_unsafe.yml)
+9. [Tổng kết & kiểm thử Semgrep](#rules/9-tổng-kết--kiểm-thử-semgrep)
 
 ---
 
