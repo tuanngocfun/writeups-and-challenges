@@ -18,7 +18,7 @@ Dưới đây là một **file Markdown chi tiết** (tiếng Việt) giải th�
 6. [Python: SQL injection (`py_sql_injection.yml`)](rules/py_sql_injection.yml)
 7. [Python: Weak randomness (`py_weak_random.yml`)](rules/py_weak_random.yml)
 8. [Python: Unsafe YAML load (`py_yaml_unsafe.yml`)](rules/py_yaml_unsafe.yml)
-9. [Tổng kết & kiểm thử Semgrep](#rules/9-tổng-kết--kiểm-thử-semgrep)
+9. [Tổng kết & kiểm thử Semgrep](#semgrep-summary)
 
 ---
 
@@ -374,6 +374,7 @@ obj = yaml.safe_load(data)
 
 ---
 
+<a name="semgrep-summary"></a>
 ## 9) Tổng kết & kiểm thử Semgrep
 
 ### Cách dùng Semgrep hiệu quả cho lab/ôn tập
