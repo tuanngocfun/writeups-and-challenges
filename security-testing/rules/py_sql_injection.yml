@@ -1,0 +1,51 @@
+rules:
+  # Taint-mode: chỉ report khi execute CHỈ có 1 tham số (chuỗi SQL),
+  # vì đây là pattern thiếu parameterization.
+  - id: py-sqli-taint
+    languages: [python]
+    severity: ERROR
+    message: "User-controlled data flows into SQL execution (possible SQLi). Use parameters."
+    mode: taint
+
+    pattern-sources:
+      - pattern: input(...)
+      - pattern: request.$ANY.get(...)
+      - pattern: request.$ANY.form.get(...)
+      - pattern: request.$ANY.args.get(...)
+      - pattern: os.environ.get(...)
+
+    # SINK: chỉ match execute($Q) (1 tham số) và executescript($Q)
+    # => calls có execute($Q, params) sẽ KHÔNG bị coi là sink nữa.
+    pattern-sinks:
+      - pattern: $CUR.execute($Q)
+      - pattern: $CUR.executescript($Q)
+
+    # propagators để theo dõi khi build chuỗi từ input
+    pattern-propagators:
+      - pattern: '$X = $Y'
+        from: $Y
+        to: $X
+      - pattern: '$X = $A + $B'
+        from: $A
+        to: $X
+      - pattern: '$X = $A + $B'
+        from: $B
+        to: $X
+      - pattern: '$X = $F.format($Y, ...)'
+        from: $Y
+        to: $X
+      - pattern: '$X = $FMT % $Y'
+        from: $Y
+        to: $X
+
+  # (giữ) bắt f-string gán vào biến rồi execute
+  - id: py-sqli-fstring-var-execute
+    languages: [python]
+    severity: ERROR
+    message: "F-string with user-controlled var used in SQL. Use parameters."
+    patterns:
+      - pattern: |
+          $Q = f"...{$V}..."
+          ...
+          $CUR.execute($Q)
+

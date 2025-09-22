@@ -1,0 +1,8 @@
+rules:
+  - id: py-yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: "yaml.load is unsafe for untrusted input. Use yaml.safe_load."
+    # Chỉ match yaml.load(...); yaml.safe_load là tên khác nên không bị false hit
+    pattern: yaml.load($DATA, ...)
+

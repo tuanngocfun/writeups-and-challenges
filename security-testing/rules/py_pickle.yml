@@ -1,0 +1,7 @@
+rules:
+  - id: py-insecure-pickle-loads
+    languages: [python]
+    severity: ERROR
+    message: "Insecure deserialization with pickle.loads on untrusted data."
+    pattern: pickle.loads($DATA)
+

@@ -1,0 +1,10 @@
+rules:
+  - id: py-weak-random-for-security
+    languages: [python]
+    severity: WARNING
+    message: "random.* is not cryptographically secure. Use secrets module."
+    pattern-either:
+      - pattern: random.randint(...)
+      - pattern: random.random(...)
+      - pattern: random.randrange(...)
+      - pattern: random.choice(...)

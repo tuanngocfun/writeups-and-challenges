@@ -1,0 +1,27 @@
+rules:
+  - id: py-command-injection-taint
+    languages: [python]
+    severity: ERROR
+    message: "User-controlled data reaches shell execution (command injection)."
+    mode: taint
+    pattern-sources:
+      - pattern: input(...)
+      - pattern: request.$ANY.get(...)
+      - pattern: os.environ.get(...)
+    pattern-sinks:
+      - pattern: os.system($CMD)
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: subprocess.$F($ARGS)
+    pattern-propagators:
+      - pattern: $X = $Y
+        from: $Y
+        to: $X
+      - pattern: $X.append($Y)
+        from: $Y
+        to: $X
+      - pattern: $X.join($Y)
+        from: $Y
+        to: $X
+      - pattern: $F($A)
+        from: $A
+        to: $F

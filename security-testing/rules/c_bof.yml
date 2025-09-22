@@ -1,0 +1,18 @@
+rules:
+  - id: c-unsafe-gets
+    languages: [c]
+    severity: ERROR
+    message: "Avoid gets(): buffer overflow risk. Use fgets()."
+    pattern: gets($X)
+
+  - id: c-unsafe-strcpy
+    languages: [c, cpp]
+    severity: WARNING
+    message: "Avoid strcpy(); prefer strncpy/snprintf with length limits."
+    pattern: strcpy($DST, $SRC)
+
+  - id: c-unsafe-sprintf
+    languages: [c, cpp]
+    severity: WARNING
+    message: "Avoid sprintf(); prefer snprintf() to bound writes."
+    pattern: sprintf($BUF, $FMT, ...)

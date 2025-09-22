@@ -1,0 +1,18 @@
+rules:
+  - id: py-path-traversal-write
+    languages: [python]
+    severity: WARNING
+    message: "Possible path traversal in file write. Validate/normalize path."
+    mode: taint
+    pattern-sources:
+      - pattern: input(...)
+      - pattern: request.$ANY.get(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: open($P, "w")
+          - pattern: open($P, "wb")
+          - pattern: pathlib.$ANY.open($P, "w")
+    pattern-propagators:
+      - pattern: $X = $Y
+        from: $Y
+        to: $X
