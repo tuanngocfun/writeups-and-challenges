@@ -445,17 +445,3 @@ cmp -l P.bin Q.bin | awk '{print $1-1}' | paste -sd, -
 
 ---
 
-## ✅ Your Ready‑Made Deliverables (from my run)
-
-* `good.exe` — [download](sandbox:/mnt/data/good.exe)
-* `evil.exe` — [download](sandbox:/mnt/data/evil.exe)
-* `final_run_report.json` — [download](sandbox:/mnt/data/final_run_report.json)
-* `P.bin` — [download](sandbox:/mnt/data/P.bin)
-* `Q.bin` — [download](sandbox:/mnt/data/Q.bin)
-* `pfull` — [download](sandbox:/mnt/data/pfull)
-* `qfull` — [download](sandbox:/mnt/data/qfull)
-* `prefix` — [download](sandbox:/mnt/data/prefix)
-* `suffix` — [download](sandbox:/mnt/data/suffix)
-* `show_sum.c` — [download](sandbox:/mnt/data/show_sum.c)
-* `orig_show_sum.exe` — [download](sandbox:/mnt/data/orig_show_sum.exe)
-
