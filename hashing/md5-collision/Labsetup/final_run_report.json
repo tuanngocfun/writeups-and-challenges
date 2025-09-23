@@ -1,0 +1,34 @@
+{
+  "hero_section": {
+    "name": ".data",
+    "section_addr_hex": "0x404020",
+    "section_off_dec": 12320,
+    "section_size": 544
+  },
+  "hero_symbol_vaddr_hex": "0x404040",
+  "hero_file_offset": 12352,
+  "collision_window_start": 12352,
+  "collision_window_size": 128,
+  "md5_good": "401bd11cd40400d12db560d8ea14d840",
+  "md5_evil": "401bd11cd40400d12db560d8ea14d840",
+  "equal_md5": true,
+  "good_stdout": "SUM=15710\nBENIGN\n",
+  "evil_stdout": "SUM=16221\nMALICIOUS\n",
+  "good_rc": 0,
+  "evil_rc": 0,
+  "diff_positions_in_128B": [
+    19,
+    45,
+    59,
+    83,
+    109,
+    110,
+    123
+  ],
+  "counts": {
+    "num_diff_bytes": 7
+  },
+  "tool_invocation": {
+    "md5collgen_first_try_rc": 0
+  }
+}
